@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Mavlonbek Sobirov</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .blog-section { padding-top: 150px; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        
+        .search-container { max-width: 600px; margin: 0 auto 50px; position: relative; }
+        .search-input { width: 100%; padding: 15px 20px; padding-right: 50px; border-radius: 30px; background: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-main); outline: none; transition: border-color 0.3s; }
+        .search-input:focus { border-color: var(--accent-primary); }
+        .search-btn { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; }
+        
+        .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        
+        .blog-card { border-radius: 20px; overflow: hidden; position: relative; transition: all 0.4s; display: flex; flex-direction: column; }
+        .blog-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-glow); }
+        
+        .blog-img-wrapper { position: relative; height: 200px; overflow: hidden; }
+        .blog-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .blog-card:hover .blog-img { transform: scale(1.1); }
+        
+        .blog-category { position: absolute; top: 15px; left: 15px; background: var(--accent-primary); color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; z-index: 10; }
+        
+        .blog-content { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; background: var(--bg-secondary); }
+        .blog-date { color: var(--accent-secondary); font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; }
+        .blog-title { font-size: 1.3rem; margin-bottom: 15px; line-height: 1.4; }
+        .blog-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px; flex-grow: 1; }
+        .read-more { color: var(--accent-primary); font-weight: bold; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px; }
+        .read-more i { transition: transform 0.3s; }
+        .blog-card:hover .read-more i { transform: translateX(5px); }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav class="navbar glass-panel" style="border-radius: 0; border-top: none; border-left: none; border-right: none;">
+        <div class="container nav-container">
+            <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html" class="nav-link">Bosh Sahifa</a></li>
+                <li><a href="about.html" class="nav-link">Men Haqimda</a></li>
+                <li><a href="skills.html" class="nav-link">Ko'nikmalar</a></li>
+                <li><a href="projects.html" class="nav-link">Loyihalar</a></li>
+                <li><a href="certificates.html" class="nav-link">Sertifikatlar</a></li>
+                <li><a href="games.html" class="nav-link">O'yinlar</a></li>
+                <li><a href="experience.html" class="nav-link">Tajriba</a></li>
+                <li><a href="services.html" class="nav-link">Xizmatlar</a></li>
+                <li><a href="blog.html" class="nav-link active">Blog</a></li>
+                <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="blog-section container">
+        <div class="section-header fade-in">
+            <h2 class="text-gradient">Texnologiya va Dasturlash Blogi</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 0;">Men bu yerda dasturlash, yangi texnologiyalar va o'z tajribalarim haqida maqolalar yozib boraman.</p>
+        </div>
+
+        <div class="search-container fade-in">
+            <input type="text" class="search-input" id="searchInput" placeholder="Maqolalarni qidirish...">
+            <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+
+        <div class="blog-grid" id="blogGrid">
+            <!-- Blog Post 1 -->
+            <article class="blog-card glass-panel fade-in">
+                <div class="blog-img-wrapper">
+                    <span class="blog-category">Frontend</span>
+                    <img src="images/blog1.jpg" alt="Blog" class="blog-img" onerror="this.src='https://via.placeholder.com/600x400?text=CSS+Variables'">
+                </div>
+                <div class="blog-content">
+                    <div class="blog-date">2 Iyun, 2026</div>
+                    <h3 class="blog-title">CSS Variables bilan Dark/Light Mode yozish sirlari</h3>
+                    <p class="blog-desc">Zamonaviy web saytlarda Dark va Light mode funksiyasini faqatgina CSS Variables va ozroq JavaScript yordamida qanday qilib toza va tezkor yozish mumkinligini o'rganamiz.</p>
+                    <a href="#" class="read-more">Batafsil o'qish <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </article>
+
+            <!-- Blog Post 2 -->
+            <article class="blog-card glass-panel fade-in" style="transition-delay: 0.1s;">
+                <div class="blog-img-wrapper">
+                    <span class="blog-category">Backend</span>
+                    <img src="images/blog2.jpg" alt="Blog" class="blog-img" onerror="this.src='https://via.placeholder.com/600x400?text=Python+Django'">
+                </div>
+                <div class="blog-content">
+                    <div class="blog-date">28 May, 2026</div>
+                    <h3 class="blog-title">Django REST Framework - Tezkor API yaratish</h3>
+                    <p class="blog-desc">Python va Django REST Framework orqali qanday qilib bir necha daqiqa ichida xavfsiz va tezkor RESTful API yaratish bo'yicha amaliy qo'llanma.</p>
+                    <a href="#" class="read-more">Batafsil o'qish <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </article>
+
+            <!-- Blog Post 3 -->
+            <article class="blog-card glass-panel fade-in" style="transition-delay: 0.2s;">
+                <div class="blog-img-wrapper">
+                    <span class="blog-category">Maslahat</span>
+                    <img src="images/blog3.jpg" alt="Blog" class="blog-img" onerror="this.src='https://via.placeholder.com/600x400?text=Career+Tips'">
+                </div>
+                <div class="blog-content">
+                    <div class="blog-date">15 May, 2026</div>
+                    <h3 class="blog-title">Junior dasturchilar uchun 5 ta eng muhim maslahat</h3>
+                    <p class="blog-desc">Dasturlash olamiga yangi kirib kelganlar ko'p yo'l qo'yadigan xatolar va ularning oldini olish hamda ishga kirish imkoniyatini oshirish sirlari.</p>
+                    <a href="#" class="read-more">Batafsil o'qish <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+                <div class="social-links">
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Simple search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.blog-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.blog-title').textContent.toLowerCase();
+                const desc = card.querySelector('.blog-desc').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

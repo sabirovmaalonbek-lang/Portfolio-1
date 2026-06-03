@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xizmatlar - Mavlonbek Sobirov</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .services-section { padding-top: 150px; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 60px; }
+        
+        .service-card { padding: 40px 30px; border-radius: 20px; text-align: center; transition: all 0.3s; }
+        .service-card:hover { transform: translateY(-10px); background: var(--bg-secondary); border-color: var(--accent-primary); }
+        .service-icon { font-size: 3rem; color: var(--accent-primary); margin-bottom: 20px; }
+        .service-title { font-size: 1.4rem; margin-bottom: 15px; }
+        .service-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 25px; }
+        .service-price { font-size: 1.5rem; font-weight: bold; color: var(--text-primary); margin-bottom: 20px; }
+        
+        .request-form-section { max-width: 800px; margin: 0 auto; padding: 40px; border-radius: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-control { width: 100%; padding: 15px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-main); outline: none; transition: border-color 0.3s; }
+        .form-control:focus { border-color: var(--accent-primary); }
+        [data-theme="light"] .form-control { background: rgba(0,0,0,0.02); }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav class="navbar glass-panel" style="border-radius: 0; border-top: none; border-left: none; border-right: none;">
+        <div class="container nav-container">
+            <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html" class="nav-link">Bosh Sahifa</a></li>
+                <li><a href="about.html" class="nav-link">Men Haqimda</a></li>
+                <li><a href="skills.html" class="nav-link">Ko'nikmalar</a></li>
+                <li><a href="projects.html" class="nav-link">Loyihalar</a></li>
+                <li><a href="certificates.html" class="nav-link">Sertifikatlar</a></li>
+                <li><a href="games.html" class="nav-link">O'yinlar</a></li>
+                <li><a href="experience.html" class="nav-link">Tajriba</a></li>
+                <li><a href="services.html" class="nav-link active">Xizmatlar</a></li>
+                <li><a href="blog.html" class="nav-link">Blog</a></li>
+                <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="services-section container">
+        <div class="section-header fade-in">
+            <h2 class="text-gradient">Mening Xizmatlarim</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 0;">Sizning biznesingizni raqamli olamga olib chiqish uchun professional xizmatlar taqdim etaman.</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card glass-panel fade-in">
+                <i class="fa-solid fa-laptop-code service-icon"></i>
+                <h3 class="service-title">Landing Sahifalar</h3>
+                <p class="service-desc">Maxsulot yoki xizmatni reklama qilish uchun mo'ljallangan bir sahifali, tezkor saytlar.</p>
+                <div class="service-price">Muzokarali</div>
+                <button class="btn btn-secondary" onclick="document.getElementById('order-form').scrollIntoView();">Buyurtma berish</button>
+            </div>
+
+            <div class="service-card glass-panel fade-in" style="transition-delay: 0.1s;">
+                <i class="fa-solid fa-store service-icon"></i>
+                <h3 class="service-title">Internet Do'konlar</h3>
+                <p class="service-desc">Keng ko'lamdagi mahsulotlarni onlayn sotish uchun to'liq funksiyali elektron tijorat saytlari.</p>
+                <div class="service-price">Muzokarali</div>
+                <button class="btn btn-secondary" onclick="document.getElementById('order-form').scrollIntoView();">Buyurtma berish</button>
+            </div>
+
+            <div class="service-card glass-panel fade-in" style="transition-delay: 0.2s;">
+                <i class="fa-solid fa-robot service-icon"></i>
+                <h3 class="service-title">Telegram Botlar</h3>
+                <p class="service-desc">Biznes jarayonlarini avtomatlashtirish, mijozlarga xizmat ko'rsatish va buyurtmalar qabul qilish botlari.</p>
+                <div class="service-price">Muzokarali</div>
+                <button class="btn btn-secondary" onclick="document.getElementById('order-form').scrollIntoView();">Buyurtma berish</button>
+            </div>
+        </div>
+
+        <div id="order-form" class="request-form-section glass-panel fade-in">
+            <h3 style="text-align: center; margin-bottom: 30px;" class="text-gradient">Xizmat uchun so'rov qoldiring</h3>
+            <form action="#" method="POST" onsubmit="event.preventDefault(); alert('So\'rov muvaffaqiyatli yuborildi!');">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Ismingiz" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Elektron pochta" required>
+                </div>
+                <div class="form-group">
+                    <select class="form-control" required style="appearance: none;">
+                        <option value="" disabled selected>Xizmat turini tanlang</option>
+                        <option value="landing">Landing Sahifa</option>
+                        <option value="ecommerce">Internet Do'kon</option>
+                        <option value="bot">Telegram Bot</option>
+                        <option value="portfolio">Portfolio Sayt</option>
+                        <option value="other">Boshqa</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea class="form-control" rows="5" placeholder="Loyiha haqida qisqacha ma'lumot" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">So'rov yuborish <i class="fa-solid fa-paper-plane" style="margin-left: 8px;"></i></button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+                <div class="social-links">
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://instagram.com/Sabirovv.64" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

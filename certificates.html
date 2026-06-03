@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sertifikatlar - Mavlonbek Sobirov</title>
+    <meta name="description" content="Mavlonbek Sobirov - IT sohasidagi sertifikatlar va yutuqlar">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .certs-section { padding-top: 150px; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 3rem; margin-bottom: 16px; }
+        .section-header p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1.1rem; line-height: 1.7; }
+
+        /* Stats Bar */
+        .certs-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .cert-stat {
+            text-align: center;
+            padding: 24px 32px;
+            border-radius: 20px;
+            min-width: 140px;
+            transition: all 0.3s ease;
+        }
+
+        .cert-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .cert-stat h3 {
+            font-size: 2.5rem;
+            margin-bottom: 4px;
+        }
+
+        .cert-stat p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Certificate Grid */
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .cert-card {
+            padding: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .cert-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+        }
+
+        /* PDF Preview */
+        .cert-preview {
+            position: relative;
+            height: 260px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cert-preview-icon {
+            font-size: 4rem;
+            color: var(--accent-primary);
+            opacity: 0.15;
+            position: absolute;
+        }
+
+        .cert-preview iframe {
+            width: 200%;
+            height: 200%;
+            border: none;
+            transform: scale(0.5);
+            transform-origin: top left;
+            pointer-events: none;
+        }
+
+        .cert-preview-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, var(--bg-glass) 100%);
+            z-index: 1;
+        }
+
+        /* Certificate Badge */
+        .cert-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 2;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .cert-badge.coursera {
+            background: rgba(0, 86, 210, 0.2);
+            color: #4d9fff;
+            border: 1px solid rgba(0, 86, 210, 0.3);
+        }
+
+        .cert-badge.other {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--accent-primary);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        /* Card Content */
+        .cert-content {
+            padding: 24px;
+        }
+
+        .cert-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .cert-title {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .cert-issuer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .cert-issuer i {
+            font-size: 0.8rem;
+        }
+
+        .cert-date {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Action Buttons */
+        .cert-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cert-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: var(--font-display);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+
+        .cert-btn-view {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .cert-btn-view:hover {
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .cert-btn-download {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--accent-primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .cert-btn-download:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-inner {
+            width: 90%;
+            max-width: 900px;
+            height: 85vh;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(30px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-glass);
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .modal-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--accent-tertiary);
+            color: white;
+            border-color: var(--accent-tertiary);
+        }
+
+        .modal-body {
+            height: calc(100% - 60px);
+        }
+
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-header h2 { font-size: 2rem; }
+            .certs-grid { grid-template-columns: 1fr; }
+            .certs-stats { gap: 20px; }
+            .cert-stat { min-width: 100px; padding: 16px 20px; }
+            .cert-stat h3 { font-size: 2rem; }
+            .modal-inner { width: 95%; height: 80vh; border-radius: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav class="navbar glass-panel" style="border-radius: 0; border-top: none; border-left: none; border-right: none;">
+        <div class="container nav-container">
+            <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html" class="nav-link">Bosh Sahifa</a></li>
+                <li><a href="about.html" class="nav-link">Men Haqimda</a></li>
+                <li><a href="skills.html" class="nav-link">Ko'nikmalar</a></li>
+                <li><a href="projects.html" class="nav-link">Loyihalar</a></li>
+                <li><a href="certificates.html" class="nav-link active">Sertifikatlar</a></li>
+                <li><a href="games.html" class="nav-link">O'yinlar</a></li>
+                <li><a href="experience.html" class="nav-link">Tajriba</a></li>
+                <li><a href="services.html" class="nav-link">Xizmatlar</a></li>
+                <li><a href="blog.html" class="nav-link">Blog</a></li>
+                <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="certs-section container">
+        <div class="section-header fade-in">
+            <h2 class="text-gradient">Yutuqlar va Sertifikatlar</h2>
+            <p>IT sohasidagi o'quv kurslarini muvaffaqiyatli tamomlaganimni tasdiqlovchi hujjatlar. Har bir sertifikat — yangi bilim va tajribaning isboti.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="certs-stats fade-in">
+            <div class="cert-stat glass-panel">
+                <h3 class="text-gradient">5</h3>
+                <p>Sertifikatlar</p>
+            </div>
+            <div class="cert-stat glass-panel">
+                <h3 class="text-gradient">2</h3>
+                <p>Coursera</p>
+            </div>
+            <div class="cert-stat glass-panel">
+                <h3 class="text-gradient">3</h3>
+                <p>Boshqa Kurslar</p>
+            </div>
+        </div>
+
+        <div class="certs-grid">
+            <!-- Certificate 1: Coursera 0O53OH5F4WXG -->
+            <div class="cert-card glass-panel fade-in" id="cert-1">
+                <div class="cert-preview">
+                    <i class="fa-solid fa-certificate cert-preview-icon"></i>
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-primary); opacity: 0.8;"></i>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
+                    </div>
+                    <div class="cert-preview-overlay"></div>
+                    <span class="cert-badge coursera">COURSERA</span>
+                </div>
+                <div class="cert-content">
+                    <div class="cert-number">1</div>
+                    <h3 class="cert-title">Coursera Professional Sertifikati</h3>
+                    <p class="cert-issuer"><i class="fa-solid fa-building-columns"></i> Coursera</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: 0O53OH5F4WXG</p>
+                    <div class="cert-actions">
+                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-download"></i> Yuklab olish
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate 2: Coursera NFWIZQXPAA9M -->
+            <div class="cert-card glass-panel fade-in" style="transition-delay: 0.1s;" id="cert-2">
+                <div class="cert-preview">
+                    <i class="fa-solid fa-certificate cert-preview-icon"></i>
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-secondary); opacity: 0.8;"></i>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
+                    </div>
+                    <div class="cert-preview-overlay"></div>
+                    <span class="cert-badge coursera">COURSERA</span>
+                </div>
+                <div class="cert-content">
+                    <div class="cert-number">2</div>
+                    <h3 class="cert-title">Coursera Professional Sertifikati</h3>
+                    <p class="cert-issuer"><i class="fa-solid fa-building-columns"></i> Coursera</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: NFWIZQXPAA9M</p>
+                    <div class="cert-actions">
+                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-download"></i> Yuklab olish
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate 3 -->
+            <div class="cert-card glass-panel fade-in" style="transition-delay: 0.2s;" id="cert-3">
+                <div class="cert-preview">
+                    <i class="fa-solid fa-award cert-preview-icon"></i>
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-tertiary); opacity: 0.8;"></i>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
+                    </div>
+                    <div class="cert-preview-overlay"></div>
+                    <span class="cert-badge other">SERTIFIKAT</span>
+                </div>
+                <div class="cert-content">
+                    <div class="cert-number">3</div>
+                    <h3 class="cert-title">IT Kurs Sertifikati</h3>
+                    <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <div class="cert-actions">
+                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-download"></i> Yuklab olish
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate 4 -->
+            <div class="cert-card glass-panel fade-in" style="transition-delay: 0.3s;" id="cert-4">
+                <div class="cert-preview">
+                    <i class="fa-solid fa-award cert-preview-icon"></i>
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: #22c55e; opacity: 0.8;"></i>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
+                    </div>
+                    <div class="cert-preview-overlay"></div>
+                    <span class="cert-badge other">SERTIFIKAT</span>
+                </div>
+                <div class="cert-content">
+                    <div class="cert-number">4</div>
+                    <h3 class="cert-title">Dasturlash Kursi Sertifikati</h3>
+                    <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <div class="cert-actions">
+                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-download"></i> Yuklab olish
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate 5 -->
+            <div class="cert-card glass-panel fade-in" style="transition-delay: 0.4s;" id="cert-5">
+                <div class="cert-preview">
+                    <i class="fa-solid fa-award cert-preview-icon"></i>
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: #f59e0b; opacity: 0.8;"></i>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
+                    </div>
+                    <div class="cert-preview-overlay"></div>
+                    <span class="cert-badge other">SERTIFIKAT</span>
+                </div>
+                <div class="cert-content">
+                    <div class="cert-number">5</div>
+                    <h3 class="cert-title">Web Dasturlash Sertifikati</h3>
+                    <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <div class="cert-actions">
+                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                            <i class="fa-solid fa-download"></i> Yuklab olish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PDF Modal -->
+    <div class="modal" id="pdfModal">
+        <div class="modal-inner">
+            <div class="modal-header">
+                <h3 id="modalTitle">Sertifikat</h3>
+                <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="modalPdf" src=""></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+                <p>Sizning loyihangiz uchun ishonchli va professional dasturchi.</p>
+                <div class="social-links">
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://instagram.com/Sabirovv.64" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="mailto:sabirovvmavlonbek@gmail.com" class="social-icon"><i class="fa-solid fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Tezkor Havolalar</h4>
+                <ul>
+                    <li><a href="about.html">Men Haqimda</a></li>
+                    <li><a href="skills.html">Ko'nikmalar</a></li>
+                    <li><a href="projects.html">Loyihalar</a></li>
+                    <li><a href="services.html">Xizmatlar</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Qo'shimcha</h4>
+                <ul>
+                    <li><a href="certificates.html">Sertifikatlar</a></li>
+                    <li><a href="games.html">O'yinlar</a></li>
+                    <li><a href="experience.html">Tajriba</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Aloqa</h4>
+                <ul>
+                    <li><i class="fa-solid fa-location-dot" style="margin-right: 8px;"></i> O'zbekiston</li>
+                    <li><i class="fa-solid fa-phone" style="margin-right: 8px;"></i> +998 95 702 03 81</li>
+                    <li><i class="fa-solid fa-envelope" style="margin-right: 8px;"></i> sabirovvmavlonbek@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Mavlonbek Sobirov. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const modal = document.getElementById('pdfModal');
+        const modalPdf = document.getElementById('modalPdf');
+        const modalTitle = document.getElementById('modalTitle');
+
+        // Click on cert cards to open PDF in modal
+        document.querySelectorAll('.cert-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                // Don't trigger if clicking on action buttons
+                if (e.target.closest('.cert-actions')) return;
+                
+                const viewBtn = card.querySelector('.cert-btn-view');
+                if (viewBtn) {
+                    const pdfUrl = viewBtn.getAttribute('href');
+                    const title = card.querySelector('.cert-title').textContent;
+                    openModal(pdfUrl, title);
+                }
+            });
+        });
+
+        function openModal(src, title) {
+            modal.classList.add('active');
+            modalPdf.src = src;
+            modalTitle.textContent = title || 'Sertifikat';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalPdf.src = '';
+            document.body.style.overflow = '';
+        }
+
+        // Close on click outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

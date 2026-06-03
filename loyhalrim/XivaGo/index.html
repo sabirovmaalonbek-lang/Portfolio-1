@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8502A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title id="page-title">XivaGo — Taom Yetkazib Berish</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, orderBy, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAHPvhSz_JsstRyDUpxsBBlP378PsxBYCI",
+  authDomain: "xivago-aebc9.firebaseapp.com",
+  projectId: "xivago-aebc9",
+  storageBucket: "xivago-aebc9.firebasestorage.app",
+  messagingSenderId: "1049703794839",
+  appId: "1:1049703794839:web:9e2f38a3ce8db688bf01d2"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+
+// Firebase API - global ga chiqaramiz
+window.FB = {
+  db,
+  // Buyurtma qo'shish
+  async addOrder(order) {
+    try {
+      const ref = await addDoc(collection(db, "orders"), {
+        ...order,
+        createdAt: serverTimestamp(),
+        status: "new"
+      });
+      return ref.id;
+    } catch(e) { console.error("addOrder:", e); return null; }
+  },
+  // Foydalanuvchi saqlash
+  async saveUser(user) {
+    try {
+      await setDoc(doc(db, "users", String(user.id)), user);
+    } catch(e) { console.error("saveUser:", e); }
+  },
+  // Restoran qo'shish
+  async addRestaurant(rest) {
+    try {
+      const ref = await addDoc(collection(db, "restaurants"), rest);
+      return ref.id;
+    } catch(e) { console.error("addRestaurant:", e); return null; }
+  },
+  // Restoran yangilash
+  async updateRestaurant(fbId, data) {
+    try {
+      await updateDoc(doc(db, "restaurants", fbId), data);
+    } catch(e) { console.error("updateRestaurant:", e); }
+  },
+  // Buyurtma statusini yangilash
+  async updateOrderStatus(fbId, status) {
+    try {
+      await updateDoc(doc(db, "orders", fbId), { status });
+    } catch(e) { console.error("updateOrderStatus:", e); }
+  },
+  // Real-time buyurtmalar tinglash (admin uchun)
+  listenOrders(callback) {
+    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+    return onSnapshot(q, snap => {
+      const orders = snap.docs.map(d => ({ fbId: d.id, ...d.data() }));
+      callback(orders);
+    });
+  },
+  // Real-time restoranlar tinglash
+  listenRestaurants(callback) {
+    return onSnapshot(collection(db, "restaurants"), snap => {
+      const rests = snap.docs.map(d => ({ fbId: d.id, ...d.data() }));
+      callback(rests);
+    });
+  },
+  // Foydalanuvchilar ro'yxati
+  listenUsers(callback) {
+    return onSnapshot(collection(db, "users"), snap => {
+      const users = snap.docs.map(d => ({ fbId: d.id, ...d.data() }));
+      callback(users);
+    });
+  },
+  // Foydalanuvchi buyurtmalari
+  listenUserOrders(userId, callback) {
+    const q = query(collection(db, "orders"), where("userId", "==", userId), orderBy("createdAt", "desc"));
+    return onSnapshot(q, snap => {
+      const orders = snap.docs.map(d => ({ fbId: d.id, ...d.data() }));
+      callback(orders);
+    });
+  }
+};
+
+window._firebaseReady = true;
+document.dispatchEvent(new Event('firebase-ready'));
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --pr:#C8502A;--prd:#8B2E12;--prl:#E8704A;
+  --gd:#D4A853;--gdl:#F0C87A;
+  --dk:#1A0F08;--tx:#2D1810;--txl:#7A5C4A;
+  --wh:#FFFFFF;--bg:#FDF6ED;--gn:#2D7A4A;
+  --br:rgba(0,0,0,0.08);--shadow:0 4px 20px rgba(0,0,0,.1)
+}
+html,body{height:100%;overflow:hidden;background:#1A0F08;font-family:'Nunito',sans-serif}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .3s,transform .3s;transform:translateX(60px)}
+.scr.active{visibility:visible;opacity:1;transform:translateX(0)}
+.scr.out-left{visibility:visible;opacity:0;transform:translateX(-60px)}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{display:none}
+.bnav{display:flex;background:#fff;border-top:1px solid var(--br);padding:6px 0 max(12px,env(safe-area-inset-bottom));flex-shrink:0;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;cursor:pointer;padding:6px 0;transition:transform .15s}
+.bni:active{transform:scale(.88)}
+.bni-ico{font-size:1.5rem;line-height:1;position:relative;transition:transform .2s}
+.bni.on .bni-ico{transform:scale(1.2)}
+.bni-lbl{font-size:.58rem;font-weight:800;color:var(--txl)}
+.bni.on .bni-lbl{color:var(--pr)}
+.cbadge{position:absolute;top:-4px;right:-8px;width:17px;height:17px;border-radius:50%;background:var(--pr);color:#fff;font-size:.6rem;font-weight:900;display:none;align-items:center;justify-content:center}
+.cbadge.on{display:flex}
+.topbar{display:flex;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid var(--br);flex-shrink:0;gap:12px}
+.topbar-t{flex:1;font-weight:900;font-size:1rem;color:var(--tx);text-align:center}
+.back-btn{width:38px;height:38px;border-radius:12px;background:rgba(0,0,0,.06);border:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s}
+.back-btn:active{transform:scale(.88)}
+.btn-pr{background:linear-gradient(135deg,var(--pr),var(--prd));color:#fff;border:none;border-radius:16px;padding:16px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;width:100%;box-shadow:0 8px 24px rgba(200,80,42,.35);transition:transform .15s}
+.btn-pr:active{transform:scale(.98)}
+.inp{width:100%;padding:14px 16px;border:2px solid var(--br);border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;color:var(--tx);outline:none;background:#fff;transition:border-color .2s}
+.inp:focus{border-color:var(--pr)}
+.inp-label{font-size:.78rem;font-weight:800;color:var(--txl);margin-bottom:6px;display:block}
+.inp-group{margin-bottom:16px}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,168,83,.3)}50%{box-shadow:0 0 0 14px rgba(212,168,83,0)}}
+@keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes drift{0%{left:20%;top:48%}50%{left:40%;top:43%}100%{left:20%;top:48%}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ━━━ SPLASH ━━━ */
+#s-splash{background:linear-gradient(160deg,#C8502A 0%,#8B2E12 45%,#1A0F08 100%);align-items:center;justify-content:center;transform:none;z-index:100}
+.sp-orn{position:absolute;border-radius:50%;border:1px solid rgba(212,168,83,.15);pointer-events:none}
+.sp-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 32px;text-align:center}
+.sp-icon{width:90px;height:90px;border-radius:26px;background:rgba(212,168,83,.12);border:2px solid rgba(212,168,83,.5);display:flex;align-items:center;justify-content:center;font-size:2.6rem;animation:pulse 2.5s infinite}
+.sp-title{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:#fff}
+.sp-title span{color:var(--gdl)}
+.sp-sub{color:rgba(255,255,255,.5);font-size:.75rem;letter-spacing:3px;font-weight:800}
+.sp-tag{color:rgba(255,255,255,.8);font-size:1rem;line-height:1.65;font-weight:700}
+.sp-btn{background:var(--gd);color:var(--dk);border:none;padding:16px 52px;border-radius:50px;font-size:1rem;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 8px 28px rgba(212,168,83,.4);transition:transform .18s}
+.sp-btn:active{transform:scale(.95)}
+.sp-btn-sec{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:14px 36px;border-radius:50px;font-size:.9rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.sp-langs{display:flex;gap:10px}
+.lp{padding:7px 18px;border-radius:20px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.6);font-size:.78rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s}
+.lp.on{background:rgba(212,168,83,.2);border-color:var(--gd);color:var(--gdl)}
+
+/* ━━━ AUTH ━━━ */
+#s-auth,#s-otp{background:linear-gradient(160deg,#C8502A 0%,#8B2E12 50%,#1A0F08 100%);transform:none}
+.auth-card{background:#fff;border-radius:28px;margin:20px 20px 0;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fadeInUp .4s ease}
+.auth-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--tx);margin-bottom:6px}
+.auth-sub{font-size:.83rem;color:var(--txl);font-weight:700;margin-bottom:24px;line-height:1.5}
+.otp-inputs{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.otp-inp{width:52px;height:60px;border:2.5px solid var(--br);border-radius:16px;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--pr);text-align:center;outline:none;transition:border-color .2s;background:#fff}
+.otp-inp:focus{border-color:var(--pr)}
+.otp-timer{text-align:center;font-size:.82rem;color:var(--txl);font-weight:700;margin-bottom:16px}
+.auth-switch{text-align:center;margin-top:16px;font-size:.83rem;color:var(--txl);font-weight:700}
+.auth-switch a{color:var(--pr);font-weight:900;cursor:pointer;text-decoration:none}
+.phone-prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:900;color:var(--tx);font-size:.95rem;pointer-events:none}
+.inp-phone{padding-left:46px!important}
+
+/* ━━━ HOME ━━━ */
+.hdr{background:linear-gradient(135deg,var(--pr),var(--prd));padding:20px 20px 60px;position:relative;overflow:hidden;flex-shrink:0}
+.hdr::after{content:'';position:absolute;bottom:-30px;left:0;right:0;height:60px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hdr-glow{position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(212,168,83,.15) 0%,transparent 60%);pointer-events:none}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;position:relative;z-index:2}
+.hdr-loc span{color:rgba(255,255,255,.65);font-size:.72rem;font-weight:700;display:block}
+.hdr-loc strong{color:#fff;font-size:.95rem;font-weight:900}
+.hdr-av{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;border:none;transition:transform .15s}
+.hdr-av:active{transform:scale(.9)}
+.hdr-gr{color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:14px;position:relative;z-index:2}
+.hdr-gr span{color:var(--gdl)}
+.srch-wrap{position:relative;z-index:2}
+.srch-inp{width:100%;padding:13px 16px 13px 44px;border-radius:14px;border:none;background:rgba(255,255,255,.95);font-family:'Nunito',sans-serif;font-size:.88rem;color:var(--tx);outline:none;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.srch-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1rem;color:var(--txl);pointer-events:none}
+.hbody{padding:16px 20px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:20px 0 14px}
+.sh-t{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--tx);font-weight:700}
+.sh-m{color:var(--pr);font-size:.8rem;font-weight:800;cursor:pointer;border:none;background:none;font-family:'Nunito',sans-serif}
+.cats{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;cursor:pointer;padding:0}
+.cat-ico{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .2s,background .2s}
+.cat.on .cat-ico{background:var(--pr)}
+.cat:active .cat-ico{transform:scale(.9)}
+.cat-lbl{font-size:.68rem;font-weight:800;color:var(--txl)}
+.cat.on .cat-lbl{color:var(--pr)}
+.promo{background:linear-gradient(135deg,var(--pr),var(--prd));border-radius:20px;padding:18px 20px;margin-top:20px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;cursor:pointer}
+.promo::before{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:rgba(212,168,83,.15);border-radius:50%}
+.promo h3{color:var(--gdl);font-family:'Playfair Display',serif;font-size:1rem;font-weight:700}
+.promo p{color:rgba(255,255,255,.8);font-size:.75rem;margin-top:4px;font-weight:700}
+.promo-bdg{background:var(--gd);color:var(--dk);font-size:1.5rem;font-weight:900;padding:10px 16px;border-radius:14px;font-family:'Playfair Display',serif;position:relative;z-index:2}
+.rc{background:#fff;border-radius:20px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,.07);cursor:pointer;transition:transform .18s}
+.rc:active{transform:scale(.98)}
+.rc-img{width:100%;height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.rc-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.rc-img span{position:relative;z-index:1;background:rgba(0,0,0,.3);padding:8px 16px;border-radius:40px;color:#fff;font-size:2rem;backdrop-filter:blur(4px)}
+.rc-badge{position:absolute;top:12px;left:12px;background:var(--gd);color:var(--dk);font-size:.7rem;font-weight:900;padding:5px 12px;border-radius:20px;z-index:2}
+.rc-closed{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);color:#fff;font-size:.7rem;font-weight:900;padding:5px 12px;border-radius:20px;z-index:2}
+.rc-fav{position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;border:none;transition:transform .18s;z-index:2}
+.rc-fav:active{transform:scale(.85)}
+.rc-info{padding:14px 16px}
+.rc-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--tx);font-weight:700}
+.rc-meta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+.rc-meta span{font-size:.73rem;color:var(--txl);font-weight:700}
+
+/* ━━━ SEARCH ━━━ */
+.srch-box{position:relative;padding:12px 16px;background:#fff;border-bottom:1px solid var(--br);flex-shrink:0}
+.srch-box input{width:100%;padding:12px 14px 12px 42px;border:2px solid var(--br);border-radius:14px;font-family:'Nunito',sans-serif;font-size:.9rem;color:var(--tx);outline:none;transition:border-color .2s}
+.srch-box input:focus{border-color:var(--pr)}
+.srch-box-ico{position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:1rem;color:var(--txl)}
+.chip{display:inline-block;background:rgba(200,80,42,.1);color:var(--pr);padding:7px 14px;border-radius:20px;font-size:.82rem;font-weight:800;cursor:pointer;margin:4px;transition:transform .15s}
+.chip:active{transform:scale(.93)}
+
+/* ━━━ DETAIL ━━━ */
+.dt-hero{height:220px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:hidden}
+.dt-hero img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.dt-hero span{position:relative;z-index:1;background:rgba(0,0,0,.3);padding:15px 30px;border-radius:60px;color:#fff;font-size:4rem;backdrop-filter:blur(4px)}
+.dt-back,.dt-fav-btn{position:absolute;top:16px;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;border:none;backdrop-filter:blur(10px);z-index:2}
+.dt-back{left:16px;background:rgba(0,0,0,.28);color:#fff}
+.dt-fav-btn{right:16px;background:rgba(255,255,255,.2)}
+.dt-card{background:#fff;margin:-20px 16px 0;border-radius:22px;padding:16px;position:relative;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.1)}
+.dt-name{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--tx)}
+.dt-tags{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.dt-tag{background:rgba(200,80,42,.1);color:var(--pr);font-size:.7rem;font-weight:800;padding:4px 11px;border-radius:20px}
+.dt-stats{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)}
+.dts{flex:1;display:flex;flex-direction:column;align-items:center}
+.dts strong{font-size:1rem;color:var(--tx);font-weight:900}
+.dts span{font-size:.68rem;color:var(--txl);font-weight:700;margin-top:2px}
+.dts:not(:last-child){border-right:1px solid var(--br)}
+.mtabs{display:flex;padding:14px 20px 8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;gap:4px}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex-shrink:0;padding:9px 18px;border-radius:22px;font-size:.82rem;font-weight:800;color:var(--txl);cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Nunito',sans-serif;transition:all .2s}
+.mtab.on{background:var(--pr);color:#fff}
+.mi{display:flex;gap:12px;padding:14px 20px;background:#fff;margin:0 16px 10px;border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.mi-img{width:74px;height:74px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;overflow:hidden;position:relative}
+.mi-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.mi-img span{position:relative;z-index:1;background:rgba(0,0,0,.3);width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;backdrop-filter:blur(2px)}
+.mi-info{flex:1}
+.mi-name{font-weight:900;font-size:.92rem;color:var(--tx)}
+.mi-desc{font-size:.73rem;color:var(--txl);margin-top:4px;line-height:1.4;font-weight:600}
+.mi-bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.mi-pr{font-size:1rem;font-weight:900;color:var(--pr)}
+.mi-pr small{font-size:.65rem;font-weight:700}
+.addbtn{width:32px;height:32px;background:var(--pr);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;cursor:pointer;border:none;transition:transform .15s,background .2s;font-family:'Nunito',sans-serif;line-height:1}
+.addbtn:active{transform:scale(.85)}
+.addbtn.added{background:var(--gn)}
+
+/* ━━━ CART ━━━ */
+.ci{background:#fff;margin:0 16px 10px;border-radius:18px;padding:14px;display:flex;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.ci-img{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;overflow:hidden;position:relative}
+.ci-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ci-img span{position:relative;z-index:1;background:rgba(0,0,0,.3);width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem}
+.ci-info{flex:1}
+.ci-name{font-weight:900;font-size:.9rem;color:var(--tx)}
+.ci-pr{font-size:.85rem;color:var(--pr);font-weight:900;margin-top:3px}
+.qc{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qb{width:28px;height:28px;border-radius:9px;background:rgba(200,80,42,.1);border:none;color:var(--pr);font-size:1rem;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'Nunito',sans-serif;transition:transform .15s}
+.qb:active{transform:scale(.85)}
+.qn{font-weight:900;font-size:.92rem;color:var(--tx);min-width:22px;text-align:center}
+.ci-del{border:none;background:none;color:var(--txl);font-size:1.1rem;cursor:pointer;padding:4px;margin-left:auto;align-self:flex-start}
+.dcard,.sumcard{background:#fff;margin:0 16px 10px;border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.dcard-t{font-weight:900;font-size:.85rem;color:var(--tx);margin-bottom:12px}
+.dcard-row{display:flex;gap:10px;align-items:center}
+.dcard-ic{width:38px;height:38px;background:rgba(200,80,42,.1);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.dcard-txt strong{display:block;color:var(--tx);font-size:.87rem;font-weight:900}
+.dcard-txt span{color:var(--txl);font-size:.73rem;font-weight:700}
+.sr{display:flex;justify-content:space-between;margin-bottom:9px}
+.sr span{font-size:.83rem;color:var(--txl);font-weight:700}
+.sr strong{font-size:.83rem;color:var(--tx);font-weight:900}
+.sr.tot{border-top:1px solid var(--br);padding-top:10px;margin-top:3px}
+.sr.tot span{font-size:.92rem;color:var(--tx);font-weight:900}
+.sr.tot strong{font-size:1.1rem;color:var(--pr);font-weight:900}
+.ordbtn{margin:0 16px 16px;background:linear-gradient(135deg,var(--pr),var(--prd));color:#fff;border:none;width:calc(100% - 32px);padding:17px;border-radius:18px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(200,80,42,.35);display:flex;justify-content:space-between;align-items:center;transition:transform .15s;flex-shrink:0}
+.ordbtn:active{transform:scale(.98)}
+.ordbtn span{color:var(--gdl);font-weight:900}
+
+/* ━━━ SUCCESS ━━━ */
+#s-success{background:linear-gradient(160deg,#1A0F08,#2D1810,#C8502A);align-items:center;justify-content:center;text-align:center}
+.suc-content{padding:40px 32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.suc-ico{font-size:5rem;animation:bounce .6s ease}
+.suc-t{font-family:'Playfair Display',serif;color:#fff;font-size:1.8rem;font-weight:900}
+.suc-sub{color:rgba(255,255,255,.7);font-size:.9rem;font-weight:700;line-height:1.6}
+.suc-num{background:rgba(255,255,255,.1);border:1px solid rgba(212,168,83,.3);border-radius:16px;padding:16px 24px}
+.suc-num p{color:rgba(255,255,255,.7);font-size:.78rem;font-weight:700}
+.suc-num strong{color:var(--gdl);font-size:1rem;font-weight:900}
+.suc-btn{background:var(--gd);color:var(--dk);border:none;padding:15px 40px;border-radius:50px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(212,168,83,.4);transition:transform .15s}
+.suc-btn:active{transform:scale(.96)}
+.suc-back{background:none;border:none;color:rgba(255,255,255,.55);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:4px}
+
+/* ━━━ TRACKING ━━━ */
+.trk-hdr{background:linear-gradient(135deg,var(--pr),var(--prd));padding:20px;text-align:center;flex-shrink:0}
+.trk-hdr h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.1rem}
+.trk-hdr p{color:rgba(255,255,255,.7);font-size:.78rem;margin-top:3px;font-weight:700}
+.trk-map{height:200px;background:linear-gradient(160deg,#D4E8D4,#98C098);position:relative;overflow:hidden;flex-shrink:0}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:30px 30px}
+.map-rh{position:absolute;width:100%;height:14px;background:rgba(255,255,255,.75);top:50%;transform:translateY(-50%)}
+.map-rv{position:absolute;height:100%;width:14px;background:rgba(255,255,255,.75);left:42%}
+.map-pin{position:absolute;font-size:2rem;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
+.trk-card{background:#fff;margin:-16px 16px 0;border-radius:20px;padding:16px;position:relative;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.1);text-align:center}
+.eta-t{font-family:'Playfair Display',serif;font-size:2.8rem;color:var(--pr);font-weight:900;line-height:1}
+.eta-l{font-size:.78rem;color:var(--txl);font-weight:700;margin-top:4px}
+.stps{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.stp{display:flex;gap:14px;align-items:flex-start}
+.stp-iw{display:flex;flex-direction:column;align-items:center}
+.stp-i{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.stp.done .stp-i{background:var(--pr)}
+.stp.act .stp-i{background:var(--gd)}
+.stp.pnd .stp-i{background:rgba(0,0,0,.08)}
+.stp-line{width:2px;height:18px;background:rgba(0,0,0,.08);margin-top:4px}
+.stp.done .stp-line{background:var(--pr)}
+.stp-n{font-weight:900;font-size:.87rem;color:var(--tx)}
+.stp.pnd .stp-n{color:var(--txl)}
+.stp-t{font-size:.72rem;color:var(--txl);font-weight:700;margin-top:2px}
+.cour-card{background:#fff;margin:8px 16px;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.cour-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--prl),var(--pr));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.cour-name{font-weight:900;font-size:.92rem;color:var(--tx)}
+.cour-rt{font-size:.73rem;color:var(--txl);font-weight:700;margin-top:2px}
+.call-btn{width:42px;height:42px;background:var(--gn);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-left:auto;cursor:pointer;border:none;transition:transform .15s}
+.call-btn:active{transform:scale(.9)}
+
+/* ━━━ PROFILE ━━━ */
+.prf-hdr{background:linear-gradient(160deg,var(--pr),var(--prd),#3A1A0A);padding:28px 20px 72px;position:relative;overflow:hidden;text-align:center;flex-shrink:0}
+.prf-hdr::after{content:'';position:absolute;bottom:-35px;left:0;right:0;height:70px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.prf-edit{position:absolute;top:20px;right:20px;padding:8px 16px;background:rgba(255,255,255,.12);border-radius:20px;color:#fff;font-size:.78rem;font-weight:800;border:1px solid rgba(255,255,255,.2);cursor:pointer;font-family:'Nunito',sans-serif}
+.prf-av-w{position:relative;display:inline-block;margin-bottom:12px}
+.prf-av{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--gdl),var(--gd));border:3px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:2.3rem;margin:0 auto}
+.prf-cam{position:absolute;bottom:2px;right:2px;width:26px;height:26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.prf-name{font-family:'Playfair Display',serif;color:#fff;font-size:1.3rem;font-weight:700}
+.prf-ph{color:rgba(255,255,255,.65);font-size:.82rem;margin-top:4px;font-weight:700}
+.pstats{display:flex;background:#fff;margin:-10px 16px 0;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.1);position:relative;z-index:2}
+.pst{flex:1;padding:16px 8px;text-align:center;border-right:1px solid var(--br)}
+.pst:last-child{border-right:none}
+.pst strong{display:block;font-size:1.2rem;color:var(--tx);font-weight:900}
+.pst span{font-size:.68rem;color:var(--txl);font-weight:700;margin-top:3px;display:block}
+.bonus-card{margin:16px 16px 0;background:linear-gradient(135deg,var(--gd),#B8882E);border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(212,168,83,.3);cursor:pointer}
+.bc-info h3{font-family:'Playfair Display',serif;color:var(--dk);font-size:1rem}
+.bc-info p{color:rgba(26,15,8,.65);font-size:.75rem;font-weight:700;margin-top:3px}
+.bc-pts strong{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--dk);display:block;line-height:1}
+.bc-pts span{font-size:.68rem;color:rgba(26,15,8,.6);font-weight:700}
+.psec{padding:16px 16px 0}
+.psec-h{font-size:.73rem;font-weight:900;color:var(--txl);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.pmenu{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.pmi{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--br);cursor:pointer;transition:background .15s}
+.pmi:last-child{border-bottom:none}
+.pmi:active{background:rgba(0,0,0,.02)}
+.pmi-ico{width:40px;height:40px;border-radius:13px;background:rgba(200,80,42,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.pmi-n{font-weight:800;font-size:.9rem;color:var(--tx)}
+.pmi-s{font-size:.73rem;color:var(--txl);font-weight:700;margin-top:2px}
+.pmi-arr{margin-left:auto;color:var(--txl);font-size:.9rem}
+.empty-box{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center}
+.empty-ico{font-size:4rem;opacity:.35}
+.empty-box h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--tx)}
+.empty-box p{font-size:.85rem;color:var(--txl);font-weight:600}
+.empty-btn{background:var(--pr);color:#fff;border:none;padding:12px 28px;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer}
+.green{color:var(--gn)!important}
+
+/* ━━━ ORDERS ━━━ */
+.ord-item{background:#fff;margin:0 16px 12px;border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.ord-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ord-num{font-weight:900;font-size:.9rem;color:var(--tx)}
+.ord-status{font-size:.72rem;font-weight:900;padding:5px 12px;border-radius:20px}
+.ord-status.active{background:rgba(212,168,83,.15);color:#8B5E0A}
+.ord-status.done{background:rgba(45,122,74,.12);color:var(--gn)}
+.ord-status.cancel{background:rgba(200,80,42,.1);color:var(--pr)}
+.ord-rest{font-size:.82rem;color:var(--txl);font-weight:700;margin-bottom:8px}
+.ord-items{font-size:.8rem;color:var(--tx);font-weight:700;margin-bottom:8px}
+.ord-price{font-family:'Playfair Display',serif;font-size:1rem;color:var(--pr);font-weight:700}
+.ord-action{margin-top:10px;padding-top:10px;border-top:1px solid var(--br);display:flex;gap:8px}
+.ord-btn{flex:1;padding:10px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:900;cursor:pointer;border:none;transition:transform .15s}
+.ord-btn:active{transform:scale(.96)}
+.ord-btn.pr{background:var(--pr);color:#fff}
+.ord-btn.sec{background:rgba(0,0,0,.06);color:var(--tx)}
+
+/* ━━━ NOTIFICATION ━━━ */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(26,15,8,.9);color:#fff;padding:13px 22px;border-radius:30px;font-size:.85rem;font-weight:800;font-family:'Nunito',sans-serif;white-space:nowrap;z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);backdrop-filter:blur(10px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ━━━━━━━━━━ ADMIN PANEL ━━━━━━━━━━ */
+#admin-wrapper{position:fixed;inset:0;z-index:1000;display:none;background:#0F1923;font-family:'Nunito',sans-serif}
+#admin-wrapper.open{display:flex}
+.adm-sidebar{width:240px;background:linear-gradient(180deg,#1A2535,#0F1923);border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.adm-sidebar::-webkit-scrollbar{display:none}
+.adm-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.adm-logo h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.3rem}
+.adm-logo span{color:var(--pr)}
+.adm-logo p{font-size:.72rem;color:rgba(255,255,255,.4);font-weight:700;margin-top:3px}
+.adm-nav{flex:1;padding:12px 0}
+.adm-ni{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;transition:background .15s;border:none;background:none;width:100%;text-align:left;color:rgba(255,255,255,.55);font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;border-radius:0}
+.adm-ni:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.8)}
+.adm-ni.on{background:rgba(200,80,42,.15);color:var(--pr);border-left:3px solid var(--pr)}
+.adm-ni-ico{font-size:1.1rem;width:20px;text-align:center;flex-shrink:0}
+.adm-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.07)}
+.adm-footer button{background:rgba(200,80,42,.12);color:var(--pr);border:none;padding:10px 16px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:900;cursor:pointer;width:100%;transition:background .2s}
+.adm-footer button:hover{background:rgba(200,80,42,.22)}
+.adm-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.adm-topbar{background:#1A2535;border-bottom:1px solid rgba(255,255,255,.07);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.adm-topbar h1{font-family:'Playfair Display',serif;color:#fff;font-size:1.2rem}
+.adm-topbar-right{display:flex;align-items:center;gap:12px}
+.adm-badge{background:rgba(200,80,42,.15);color:var(--pr);padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:900}
+.adm-body{flex:1;overflow-y:auto;padding:24px}
+.adm-body::-webkit-scrollbar{width:4px}
+.adm-body::-webkit-scrollbar-track{background:transparent}
+.adm-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.adm-section{display:none}
+.adm-section.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#1A2535;border-radius:16px;padding:20px;border:1px solid rgba(255,255,255,.06)}
+.stat-card h3{font-size:.75rem;color:rgba(255,255,255,.4);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-card .val{font-family:'Playfair Display',serif;font-size:2rem;color:#fff;font-weight:700}
+.stat-card .sub{font-size:.72rem;color:rgba(255,255,255,.35);font-weight:700;margin-top:4px}
+.stat-card .ico{font-size:1.5rem;margin-bottom:10px}
+.adm-card{background:#1A2535;border-radius:16px;border:1px solid rgba(255,255,255,.06);overflow:hidden;margin-bottom:20px}
+.adm-card-hd{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+.adm-card-hd h2{color:#fff;font-size:.95rem;font-weight:900}
+.adm-card-body{padding:16px 20px}
+.adm-table{width:100%;border-collapse:collapse}
+.adm-table th{font-size:.72rem;color:rgba(255,255,255,.35);font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:0 0 12px;text-align:left}
+.adm-table td{padding:12px 0;border-top:1px solid rgba(255,255,255,.04);color:rgba(255,255,255,.8);font-size:.85rem;font-weight:700;vertical-align:middle}
+.adm-table tr:first-child td{border-top:none}
+.adm-btn{background:rgba(200,80,42,.15);color:var(--pr);border:none;padding:7px 16px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:900;cursor:pointer;transition:background .2s}
+.adm-btn:hover{background:rgba(200,80,42,.25)}
+.adm-btn.success{background:rgba(45,122,74,.15);color:#4CAF50}
+.adm-btn.success:hover{background:rgba(45,122,74,.25)}
+.adm-btn.danger{background:rgba(200,80,42,.15);color:#ff6b6b}
+.adm-btn-pr{background:linear-gradient(135deg,var(--pr),var(--prd));color:#fff;border:none;padding:10px 20px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:900;cursor:pointer;transition:transform .15s}
+.adm-btn-pr:active{transform:scale(.97)}
+.rest-status{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:900}
+.rest-status.active{background:rgba(45,122,74,.15);color:#4CAF50}
+.rest-status.pending{background:rgba(212,168,83,.15);color:var(--gd)}
+.rest-status.inactive{background:rgba(200,80,42,.12);color:var(--pr)}
+.adm-form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.adm-form-row.full{grid-template-columns:1fr}
+.adm-inp{width:100%;padding:12px 14px;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;outline:none;transition:border-color .2s}
+.adm-inp:focus{border-color:var(--pr)}
+.adm-inp option{background:#1A2535;color:#fff}
+.adm-label{font-size:.75rem;color:rgba(255,255,255,.4);font-weight:800;margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.8px}
+.adm-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.adm-modal.open{display:flex}
+.adm-modal-box{background:#1A2535;border-radius:20px;width:100%;max-width:480px;border:1px solid rgba(255,255,255,.08);overflow:hidden;animation:fadeInUp .3s ease}
+.adm-modal-hd{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between}
+.adm-modal-hd h3{color:#fff;font-size:1rem;font-weight:900}
+.adm-modal-close{background:none;border:none;color:rgba(255,255,255,.4);font-size:1.3rem;cursor:pointer}
+.adm-modal-body{padding:20px 24px}
+.adm-modal-foot{padding:16px 24px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:10px;justify-content:flex-end}
+.tg-card{background:linear-gradient(135deg,#0088cc22,#229ED922);border:1px solid #0088cc44;border-radius:16px;padding:20px;margin-bottom:16px}
+.tg-card h3{color:#4FC3F7;font-size:.95rem;font-weight:900;margin-bottom:8px}
+.tg-card p{color:rgba(255,255,255,.6);font-size:.82rem;font-weight:700;line-height:1.6}
+.tg-status{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tg-dot{width:8px;height:8px;border-radius:50%;background:#4CAF50;animation:pulse 2s infinite}
+.tg-status span{font-size:.78rem;color:#4CAF50;font-weight:800}
+.chart-bar{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:12px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-fill{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--pr),var(--prd));min-height:4px;transition:height .5s ease}
+.bar-lbl{font-size:.6rem;color:rgba(255,255,255,.35);font-weight:800}
+.adm-login{position:fixed;inset:0;background:linear-gradient(160deg,#0F1923,#1A2535,#0F1923);display:flex;align-items:center;justify-content:center;z-index:1001;padding:20px}
+.adm-login-box{background:#1A2535;border-radius:24px;padding:36px 28px;width:100%;max-width:380px;border:1px solid rgba(255,255,255,.08);animation:fadeInUp .4s ease}
+.adm-login-box h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.5rem;text-align:center;margin-bottom:6px}
+.adm-login-box p{color:rgba(255,255,255,.4);font-size:.82rem;text-align:center;font-weight:700;margin-bottom:28px}
+.adm-login-inp-wrap{position:relative;margin-bottom:14px}
+.adm-login-inp{width:100%;padding:14px 16px;border:1.5px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;outline:none;transition:border-color .2s}
+.adm-login-inp:focus{border-color:var(--pr)}
+.adm-login-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--pr),var(--prd));color:#fff;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;margin-top:8px;box-shadow:0 8px 24px rgba(200,80,42,.3);transition:transform .15s}
+.adm-login-btn:active{transform:scale(.98)}
+.adm-login-err{color:var(--pr);font-size:.82rem;font-weight:800;text-align:center;margin-top:10px;min-height:20px}
+.adm-mob-menu{display:none}
+@media(max-width:600px){
+  .adm-sidebar{display:none;position:fixed;inset:0;z-index:1002;width:260px;transform:translateX(-100%);transition:transform .3s}
+  .adm-sidebar.open{display:flex;transform:translateX(0)}
+  .adm-mob-menu{display:block;background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;margin-right:8px}
+  .stats-grid{grid-template-columns:1fr}
+  .adm-form-row{grid-template-columns:1fr}
+}
+.order-row-new td{animation:fadeInUp .4s ease}
+.order-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.order-dot.new{background:var(--gd);animation:pulse 1.5s infinite}
+.order-dot.preparing{background:var(--pr)}
+.order-dot.delivering{background:#4FC3F7}
+.order-dot.done{background:#4CAF50}
+.adm-textarea{width:100%;padding:12px 14px;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;outline:none;resize:vertical;min-height:80px;transition:border-color .2s}
+.adm-textarea:focus{border-color:var(--pr)}
+.menu-item-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.menu-item-row:last-child{border-bottom:none}
+.menu-item-emoji{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.menu-item-info{flex:1}
+.menu-item-info strong{color:#fff;font-size:.87rem;display:block}
+.menu-item-info span{color:rgba(255,255,255,.4);font-size:.75rem;font-weight:700}
+.menu-item-price{color:var(--pr);font-weight:900;font-size:.9rem;margin-right:10px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Language switch styles */
+.lang-switch{display:flex;gap:8px;margin-left:10px}
+.lang-btn{padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.6);font-size:.7rem;font-weight:800;cursor:pointer;transition:all .2s}
+.lang-btn.on{background:var(--pr);border-color:var(--pr);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LANGUAGE DATA -->
+<div id="lang-data" style="display:none">
+  <div data-lang="uz">
+    <span key="app-name">XivaGo</span>
+    <span key="delivery">Taom Yetkazib Berish</span>
+    <span key="start">Boshlash</span>
+    <span key="admin-panel">Admin Panel</span>
+    <span key="login">Kirish</span>
+    <span key="register">Ro'yxatdan o'tish</span>
+    <span key="phone">Telefon raqami</span>
+    <span key="send-code">Kodni yuborish</span>
+    <span key="verify">Tasdiqlash</span>
+    <span key="home">Asosiy</span>
+    <span key="search">Qidirish</span>
+    <span key="cart">Savat</span>
+    <span key="orders">Buyurtmalar</span>
+    <span key="profile">Profil</span>
+    <span key="favorites">Sevimlilar</span>
+    <span key="categories">Kategoriyalar</span>
+    <span key="all">Barchasi</span>
+    <span key="national">Milliy</span>
+    <span key="popular-rest">Mashhur Restoranlar</span>
+    <span key="first-order">Birinchi buyurtma</span>
+    <span key="discount">30% chegirma oling!</span>
+    <span key="popular-searches">Mashhur qidiruvlar</span>
+    <span key="my-cart">Mening Savatim</span>
+    <span key="empty-cart">Savat bo'sh</span>
+    <span key="add-to-cart">Savatga qo'shish</span>
+    <span key="total">Jami to'lov</span>
+    <span key="checkout">Buyurtma berish</span>
+    <span key="order-accepted">Buyurtma qabul qilindi!</span>
+    <span key="order-number">Buyurtma raqami</span>
+    <span key="track">Kuzatish</span>
+    <span key="back-home">Bosh sahifaga qaytish</span>
+    <span key="my-orders">Mening buyurtmalarim</span>
+    <span key="no-orders">Buyurtmalar yo'q</span>
+    <span key="bonus">Bonus</span>
+    <span key="logout">Chiqish</span>
+    <span key="welcome">Assalomu alaykum</span>
+    <span key="guest">Mehmon</span>
+  </div>
+  <div data-lang="ru">
+    <span key="app-name">XivaGo</span>
+    <span key="delivery">Доставка еды</span>
+    <span key="start">Начать</span>
+    <span key="admin-panel">Админ панель</span>
+    <span key="login">Вход</span>
+    <span key="register">Регистрация</span>
+    <span key="phone">Номер телефона</span>
+    <span key="send-code">Отправить код</span>
+    <span key="verify">Подтвердить</span>
+    <span key="home">Главная</span>
+    <span key="search">Поиск</span>
+    <span key="cart">Корзина</span>
+    <span key="orders">Заказы</span>
+    <span key="profile">Профиль</span>
+    <span key="favorites">Избранное</span>
+    <span key="categories">Категории</span>
+    <span key="all">Все</span>
+    <span key="national">Национальная</span>
+    <span key="popular-rest">Популярные рестораны</span>
+    <span key="first-order">Первый заказ</span>
+    <span key="discount">Получите скидку 30%!</span>
+    <span key="popular-searches">Популярные поиски</span>
+    <span key="my-cart">Моя корзина</span>
+    <span key="empty-cart">Корзина пуста</span>
+    <span key="add-to-cart">Добавить в корзину</span>
+    <span key="total">Итого</span>
+    <span key="checkout">Оформить заказ</span>
+    <span key="order-accepted">Заказ принят!</span>
+    <span key="order-number">Номер заказа</span>
+    <span key="track">Отследить</span>
+    <span key="back-home">Вернуться на главную</span>
+    <span key="my-orders">Мои заказы</span>
+    <span key="no-orders">Нет заказов</span>
+    <span key="bonus">Бонус</span>
+    <span key="logout">Выйти</span>
+    <span key="welcome">Здравствуйте</span>
+    <span key="guest">Гость</span>
+  </div>
+  <div data-lang="en">
+    <span key="app-name">XivaGo</span>
+    <span key="delivery">Food Delivery</span>
+    <span key="start">Start</span>
+    <span key="admin-panel">Admin Panel</span>
+    <span key="login">Login</span>
+    <span key="register">Register</span>
+    <span key="phone">Phone number</span>
+    <span key="send-code">Send code</span>
+    <span key="verify">Verify</span>
+    <span key="home">Home</span>
+    <span key="search">Search</span>
+    <span key="cart">Cart</span>
+    <span key="orders">Orders</span>
+    <span key="profile">Profile</span>
+    <span key="favorites">Favorites</span>
+    <span key="categories">Categories</span>
+    <span key="all">All</span>
+    <span key="national">National</span>
+    <span key="popular-rest">Popular Restaurants</span>
+    <span key="first-order">First order</span>
+    <span key="discount">Get 30% discount!</span>
+    <span key="popular-searches">Popular searches</span>
+    <span key="my-cart">My Cart</span>
+    <span key="empty-cart">Cart is empty</span>
+    <span key="add-to-cart">Add to cart</span>
+    <span key="total">Total</span>
+    <span key="checkout">Checkout</span>
+    <span key="order-accepted">Order accepted!</span>
+    <span key="order-number">Order number</span>
+    <span key="track">Track</span>
+    <span key="back-home">Back to home</span>
+    <span key="my-orders">My orders</span>
+    <span key="no-orders">No orders</span>
+    <span key="bonus">Bonus</span>
+    <span key="logout">Logout</span>
+    <span key="welcome">Welcome</span>
+    <span key="guest">Guest</span>
+  </div>
+</div>
+
+<!-- ██████████ ADMIN LOGIN ██████████ -->
+<div class="adm-login" id="adm-login" style="display:none">
+  <div class="adm-login-box">
+    <div style="text-align:center;margin-bottom:20px;font-size:2.5rem">🏛️</div>
+    <h2>Xiva<span style="color:var(--pr)">Go</span> Admin</h2>
+    <p data-lang="admin-login-desc">Boshqaruv paneliga kirish</p>
+    <div class="adm-login-inp-wrap">
+      <input class="adm-login-inp" id="adm-user" placeholder="Foydalanuvchi nomi" autocomplete="off">
+    </div>
+    <div class="adm-login-inp-wrap">
+      <input class="adm-login-inp" id="adm-pass" type="password" placeholder="Parol">
+    </div>
+    <button class="adm-login-btn" onclick="AdminAuth.login()"><span data-lang="login">Kirish</span> →</button>
+    <div class="adm-login-err" id="adm-err"></div>
+    <div style="text-align:center;margin-top:16px">
+      <a href="#" onclick="showApp()" style="color:rgba(255,255,255,.3);font-size:.78rem;font-weight:700"><span data-lang="back-to-app">← Ilovaga qaytish</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ██████████ ADMIN PANEL ██████████ -->
+<div id="admin-wrapper">
+  <div class="adm-sidebar" id="adm-sidebar">
+    <div class="adm-logo">
+      <h2>Xiva<span>Go</span></h2>
+      <p data-lang="admin-panel-desc">Admin Boshqaruv Paneli</p>
+    </div>
+    <nav class="adm-nav">
+      <button class="adm-ni on" onclick="Admin.tab('dashboard')"><span class="adm-ni-ico">📊</span><span data-lang="dashboard">Dashboard</span></button>
+      <button class="adm-ni" onclick="Admin.tab('orders')"><span class="adm-ni-ico">🛒</span><span data-lang="orders">Buyurtmalar</span></button>
+      <button class="adm-ni" onclick="Admin.tab('restaurants')"><span class="adm-ni-ico">🏪</span><span data-lang="restaurants">Restoranlar</span></button>
+      <button class="adm-ni" onclick="Admin.tab('menu')"><span class="adm-ni-ico">🍽️</span><span data-lang="menu">Menu Boshqaruv</span></button>
+      <button class="adm-ni" onclick="Admin.tab('users')"><span class="adm-ni-ico">👥</span><span data-lang="users">Foydalanuvchilar</span></button>
+      <button class="adm-ni" onclick="Admin.tab('telegram')"><span class="adm-ni-ico">✈️</span><span data-lang="telegram">Telegram Bot</span></button>
+      <button class="adm-ni" onclick="Admin.tab('analytics')"><span class="adm-ni-ico">📈</span><span data-lang="analytics">Analitika</span></button>
+      <button class="adm-ni" onclick="Admin.tab('settings')"><span class="adm-ni-ico">⚙️</span><span data-lang="settings">Sozlamalar</span></button>
+    </nav>
+    <div class="adm-footer">
+      <button onclick="AdminAuth.logout()"><span data-lang="logout">🚪 Chiqish</span></button>
+    </div>
+  </div>
+  <div class="adm-main">
+    <div class="adm-topbar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="adm-mob-menu" onclick="document.getElementById('adm-sidebar').classList.toggle('open')">☰</button>
+        <h1 id="adm-page-title"><span data-lang="dashboard">Dashboard</span></h1>
+      </div>
+      <div class="adm-topbar-right">
+        <span class="adm-badge" id="adm-new-orders-badge" style="display:none">🔴 <span data-lang="new-orders">Yangi buyurtmalar</span></span>
+        <span style="color:rgba(255,255,255,.4);font-size:.8rem;font-weight:700">👤 Boburmirzo</span>
+      </div>
+    </div>
+    <div class="adm-body">
+
+      <!-- DASHBOARD -->
+      <div class="adm-section active" id="adm-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="ico">📦</div><h3 data-lang="today-orders">Bugungi buyurtmalar</h3><div class="val" id="st-orders">0</div><div class="sub" data-lang="total-orders">Jami buyurtmalar</div></div>
+          <div class="stat-card"><div class="ico">💰</div><h3 data-lang="today-revenue">Bugungi daromad</h3><div class="val" id="st-revenue">0</div><div class="sub">So'm</div></div>
+          <div class="stat-card"><div class="ico">🏪</div><h3 data-lang="active-restaurants">Faol restoranlar</h3><div class="val" id="st-rests">0</div><div class="sub" data-lang="partner-restaurants">Hamkor restoranlar</div></div>
+          <div class="stat-card"><div class="ico">👥</div><h3 data-lang="users">Foydalanuvchilar</h3><div class="val" id="st-users">0</div><div class="sub" data-lang="registered-users">Ro'yxatdan o'tgan</div></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2><span data-lang="weekly-orders">📊 Haftalik buyurtmalar</span></h2></div>
+          <div class="adm-card-body">
+            <div class="chart-bar" id="week-chart"></div>
+          </div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2><span data-lang="recent-orders">🔥 Oxirgi buyurtmalar</span></h2><button class="adm-btn" onclick="Admin.tab('orders')"><span data-lang="all">Barchasi →</span></button></div>
+          <div class="adm-card-body"><div id="dash-recent-orders"></div></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="adm-section" id="adm-orders">
+        <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+          <button class="adm-btn-pr" onclick="Admin.filterOrders('all')" id="ord-filter-all"><span data-lang="all">Barchasi</span></button>
+          <button class="adm-btn" onclick="Admin.filterOrders('new')" id="ord-filter-new">🆕 <span data-lang="new">Yangi</span></button>
+          <button class="adm-btn" onclick="Admin.filterOrders('preparing')" id="ord-filter-preparing">👨‍🍳 <span data-lang="preparing">Tayyorlanmoqda</span></button>
+          <button class="adm-btn" onclick="Admin.filterOrders('delivering')" id="ord-filter-delivering">🛵 <span data-lang="delivering">Yetkazilmoqda</span></button>
+          <button class="adm-btn" onclick="Admin.filterOrders('done')" id="ord-filter-done">✅ <span data-lang="delivered">Yetkazildi</span></button>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2><span data-lang="orders-list">📦 Buyurtmalar ro'yxati</span></h2><span id="orders-count" style="color:rgba(255,255,255,.4);font-size:.82rem;font-weight:700"></span></div>
+          <div class="adm-card-body" style="overflow-x:auto">
+            <table class="adm-table">
+              <thead><tr><th><span data-lang="order">Buyurtma</span></th><th><span data-lang="customer">Mijoz</span></th><th><span data-lang="restaurant">Restoran</span></th><th><span data-lang="amount">Summa</span></th><th><span data-lang="status">Status</span></th><th><span data-lang="action">Amal</span></th></tr></thead>
+              <tbody id="orders-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+     <!-- MODALS qismidan oldin qo'shing: -->
+<!-- ADMIN PANELDA RESTORAN QO'SHISH UCHUN BUTTON TO'G'RILANGAN -->
+<div class="adm-section" id="adm-restaurants">
+  <div style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap">
+    <!-- BU BUTTON ISHLAYDI -->
+    <button class="adm-btn-pr" onclick="Admin.openModal('add-rest')">
+      <span style="display:flex;align-items:center;gap:5px">
+        <span>➕</span>
+        <span data-lang="add-restaurant">Restoran qo'shish</span>
+      </span>
+    </button>
+    <button class="adm-btn" onclick="Admin.filterRests('all')">
+      <span data-lang="all">Barchasi</span>
+    </button>
+    <button class="adm-btn" onclick="Admin.filterRests('active')">
+      <span>✅</span> <span data-lang="active">Faol</span>
+    </button>
+    <button class="adm-btn" onclick="Admin.filterRests('pending')">
+      <span>⏳</span> <span data-lang="pending">Kutilmoqda</span>
+    </button>
+  </div>
+  
+  <!-- RESTORANLAR JADVALI -->
+  <div class="adm-card">
+    <div class="adm-card-hd">
+      <h2><span data-lang="partner-restaurants">🏪 Hamkor restoranlar</span></h2>
+    </div>
+    <div class="adm-card-body" style="overflow-x:auto">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th><span data-lang="restaurant">Restoran</span></th>
+            <th><span data-lang="owner">Egasi</span></th>
+            <th><span data-lang="phone">Tel</span></th>
+            <th><span data-lang="status">Status</span></th>
+            <th><span data-lang="contract">Shartnoma</span></th>
+            <th><span data-lang="action">Amal</span></th>
+          </tr>
+        </thead>
+        <tbody id="rests-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RESTAURANT MODAL (TO'G'RILANGAN) -->
+<div class="adm-modal" id="modal-add-rest">
+  <div class="adm-modal-box">
+    <div class="adm-modal-hd">
+      <h3>🏪 <span data-lang="add-restaurant">Yangi restoran qo'shish</span></h3>
+      <button class="adm-modal-close" onclick="Admin.closeModal('add-rest')">✕</button>
+    </div>
+    <div class="adm-modal-body">
+      <div class="adm-form-row">
+        <div>
+          <label class="adm-label"><span data-lang="restaurant-name">Restoran nomi</span></label>
+          <input class="adm-inp" id="r-name" placeholder="Masalan: Xiva Osh Markazi">
+        </div>
+        <div>
+          <label class="adm-label"><span data-lang="emoji">Emoji</span></label>
+          <input class="adm-inp" id="r-emoji" placeholder="🍚" maxlength="2" value="🏪">
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div>
+          <label class="adm-label"><span data-lang="owner-name">Egasi ismi</span></label>
+          <input class="adm-inp" id="r-owner" placeholder="To'liq ism">
+        </div>
+        <div>
+          <label class="adm-label"><span data-lang="phone">Telefon raqami</span></label>
+          <input class="adm-inp" id="r-phone" placeholder="+998 90 000 00 00">
+        </div>
+      </div>
+      <div class="adm-form-row full">
+        <div>
+          <label class="adm-label"><span data-lang="address">Manzil</span></label>
+          <input class="adm-inp" id="r-addr" placeholder="Ko'cha, uy raqami">
+        </div>
+      </div>
+      <div class="adm-form-row">
+        <div>
+          <label class="adm-label"><span data-lang="category">Kategoriya</span></label>
+          <select class="adm-inp" id="r-cat">
+            <option value="milliy">Milliy</option>
+            <option value="pizza">Pizza</option>
+            <option value="burger">Burger</option>
+            <option value="shorva">Sho'rva</option>
+            <option value="desert">Desert</option>
+          </select>
+        </div>
+        <div>
+          <label class="adm-label"><span data-lang="delivery-time">Yetkazish vaqti</span></label>
+          <input class="adm-inp" id="r-time" placeholder="25-40" value="25-40">
+        </div>
+      </div>
+      <div class="adm-form-row full">
+        <div>
+          <label class="adm-label"><span data-lang="contract-date">Shartnoma sanasi</span></label>
+          <input class="adm-inp" id="r-contract" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="adm-modal-foot">
+      <button class="adm-btn" onclick="Admin.closeModal('add-rest')">
+        <span data-lang="cancel">Bekor qilish</span>
+      </button>
+      <button class="adm-btn-pr" onclick="Admin.addRestaurant()">
+        ✅ <span data-lang="add">Qo'shish</span>
+      </button>
+    </div>
+  </div>
+</div>
+      <!-- ANALYTICS -->
+      <div class="adm-section" id="adm-analytics">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="ico">📈</div><h3><span data-lang="monthly-growth">Oylik o'sish</span></h3><div class="val">+24%</div><div class="sub"><span data-lang="vs-last-month">O'tgan oyga nisbatan</span></div></div>
+          <div class="stat-card"><div class="ico">⭐</div><h3><span data-lang="avg-rating">O'rtacha reyting</span></h3><div class="val">4.7</div><div class="sub"><span data-lang="all-restaurants">Barcha restoranlar</span></div></div>
+          <div class="stat-card"><div class="ico">⏱️</div><h3><span data-lang="avg-delivery">O'rtacha yetkazish</span></h3><div class="val">24 min</div><div class="sub"><span data-lang="khiva-city">Xiva shahri bo'yicha</span></div></div>
+          <div class="stat-card"><div class="ico">🔄</div><h3><span data-lang="reorder-rate">Qayta buyurtma</span></h3><div class="val">68%</div><div class="sub"><span data-lang="returning-customers">Qayta kelgan mijozlar</span></div></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2><span data-lang="popular-dishes">🍔 Eng mashhur taomlar</span></h2></div>
+          <div class="adm-card-body">
+            <table class="adm-table">
+              <thead><tr><th>#</th><th><span data-lang="dish-name">Taom nomi</span></th><th><span data-lang="restaurant">Restoran</span></th><th><span data-lang="orders">Buyurtmalar</span></th></tr></thead>
+              <tbody id="top-foods-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="adm-section" id="adm-settings">
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2><span data-lang="app-settings">⚙️ Ilova sozlamalari</span></h2></div>
+          <div class="adm-card-body">
+            <div class="adm-form-row">
+              <div><label class="adm-label">Minimal buyurtma (so'm)</label><input class="adm-inp" value="15000" id="s-min-order"></div>
+              <div><label class="adm-label">Yetkazish narxi (so'm)</label><input class="adm-inp" value="0" id="s-delivery"></div>
+            </div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">Bepul yetkazish limiti (so'm)</label><input class="adm-inp" value="50000" id="s-free-limit"></div>
+              <div><label class="adm-label">Chegirma (%)</label><input class="adm-inp" value="15" id="s-discount"></div>
+            </div>
+            <div class="adm-form-row full">
+              <div><label class="adm-label">Xush kelibsiz xabari</label><textarea class="adm-textarea" id="s-welcome">XivaGo ilovasiga xush kelibsiz! 🎉 Birinchi buyurtmangizda 30% chegirma sizni kutmoqda!</textarea></div>
+            </div>
+            <button class="adm-btn-pr" onclick="Toast.show('✅ Sozlamalar saqlandi!')">💾 Saqlash</button>
+          </div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2>🔑 Parolni o'zgartirish</h2></div>
+          <div class="adm-card-body">
+            <div class="adm-form-row">
+              <div><label class="adm-label">Joriy parol</label><input class="adm-inp" id="adm-cur-pass" type="password" placeholder="••••••"></div>
+              <div><label class="adm-label">Yangi parol</label><input class="adm-inp" id="adm-new-pass" type="password" placeholder="••••••"></div>
+            </div>
+            <button class="adm-btn-pr" onclick="Admin.changePassword()">🔒 Saqlash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU BOSHQARUV -->
+      <div class="adm-section" id="adm-menu">
+        <div style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="adm-btn-pr" onclick="Admin.openModal('add-menu-item')">➕ Taom qo'shish</button>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2>🏪 Restoran tanlang</h2></div>
+          <div class="adm-card-body">
+            <select class="adm-inp" id="menu-rest-select" onchange="Admin.loadMenuForRest(this.value)" style="margin-bottom:16px">
+              <option value="">— Restoran tanlang —</option>
+            </select>
+            <div id="menu-items-list"><div style="color:rgba(255,255,255,.3);text-align:center;padding:20px">Restoran tanlang</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOYDALANUVCHILAR -->
+      <div class="adm-section" id="adm-users">
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2>👥 Foydalanuvchilar</h2><span id="users-count" style="color:rgba(255,255,255,.4);font-size:.82rem;font-weight:700"></span></div>
+          <div class="adm-card-body" style="overflow-x:auto">
+            <table class="adm-table">
+              <thead><tr><th>Ism</th><th>Telefon</th><th>Manzil</th><th>Buyurtmalar</th><th>Sana</th></tr></thead>
+              <tbody id="users-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TELEGRAM BOT -->
+      <div class="adm-section" id="adm-telegram">
+        <div class="tg-card">
+          <h3>✈️ Telegram Bot</h3>
+          <p>XivaGo Telegram boti orqali xabarlar yuboring, shartnomalar boshqaring.</p>
+          <div class="tg-status"><div class="tg-dot"></div><span>Bot faol</span></div>
+        </div>
+        <div class="adm-card" style="margin-bottom:20px">
+          <div class="adm-card-hd"><h2>📢 Xabar yuborish</h2></div>
+          <div class="adm-card-body">
+            <div class="adm-form-row full" style="margin-bottom:14px">
+              <div><label class="adm-label">Xabar turi</label>
+                <select class="adm-inp" id="tg-type">
+                  <option value="broadcast">📢 Barcha foydalanuvchilarga</option>
+                  <option value="rest_invite">🤝 Restoran taklifi</option>
+                </select>
+              </div>
+            </div>
+            <div class="adm-form-row full">
+              <div><label class="adm-label">Xabar matni</label>
+                <textarea class="adm-textarea" id="tg-msg" placeholder="Xabar matnini kiriting..." style="min-height:100px"></textarea>
+              </div>
+            </div>
+            <button class="adm-btn-pr" onclick="Admin.sendTelegram()" style="margin-top:8px">✈️ Yuborish</button>
+          </div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-hd"><h2>⏳ Shartnoma kutayotganlar</h2></div>
+          <div class="adm-card-body"><div id="tg-contracts-list"></div></div>
+        </div>
+      </div>
+
+    </div><!-- end adm-body -->
+  </div><!-- end adm-main -->
+</div><!-- end admin-wrapper -->
+
+<!-- MODALS -->
+<!-- modal-add-rest is defined above near the restaurants section -->
+<!-- duplicate modal footer removed -->
+
+<div class="adm-modal" id="modal-add-menu-item">
+  <div class="adm-modal-box">
+    <div class="adm-modal-hd"><h3>🍽️ <span data-lang="add-dish">Menu taom qo'shish</span></h3><button class="adm-modal-close" onclick="Admin.closeModal('add-menu-item')">✕</button></div>
+    <div class="adm-modal-body">
+      <div class="adm-form-row"><div><label class="adm-label"><span data-lang="dish-name">Taom nomi</span></label><input class="adm-inp" id="mi-name" placeholder="Masalan: Palov"></div><div><label class="adm-label"><span data-lang="emoji">Emoji</span></label><input class="adm-inp" id="mi-emoji" placeholder="🍚" maxlength="2"></div></div>
+      <div class="adm-form-row"><div><label class="adm-label"><span data-lang="price">Narxi (so'm)</span></label><input class="adm-inp" id="mi-price" type="number" placeholder="25000"></div><div><label class="adm-label"><span data-lang="category">Kategoriya</span></label><select class="adm-inp" id="mi-cat"><option>milliy</option><option>pizza</option><option>burger</option><option>shorva</option><option>dessert</option><option>salat</option></select></div></div>
+      <div class="adm-form-row full"><div><label class="adm-label"><span data-lang="description">Tavsif</span></label><textarea class="adm-textarea" id="mi-desc" placeholder="Taom haqida qisqacha ma'lumot..." style="min-height:60px"></textarea></div></div>
+    </div>
+    <div class="adm-modal-foot"><button class="adm-btn" onclick="Admin.closeModal('add-menu-item')"><span data-lang="cancel">Bekor qilish</span></button><button class="adm-btn-pr" onclick="Admin.addMenuItem()">✅ <span data-lang="add">Qo'shish</span></button></div>
+  </div>
+</div>
+
+<!-- PROFILE EDIT MODAL -->
+<div class="adm-modal" id="modal-profile-edit" style="z-index:5000">
+  <div class="adm-modal-box" style="max-width:380px">
+    <div class="adm-modal-hd">
+      <h3>✏️ Profilni tahrirlash</h3>
+      <button class="adm-modal-close" onclick="document.getElementById('modal-profile-edit').classList.remove('open')">✕</button>
+    </div>
+    <div class="adm-modal-body">
+      <div style="text-align:center;margin-bottom:20px">
+        <div id="edit-avatar-preview" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#F0C87A,#D4A853);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 12px;overflow:hidden;cursor:pointer" onclick="document.getElementById('prf-photo-input').click()">👤</div>
+        <button onclick="document.getElementById('prf-photo-input').click()" style="background:rgba(200,80,42,.1);color:var(--pr);border:none;padding:8px 20px;border-radius:20px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer">📷 Rasm yuklash</button>
+      </div>
+      <div class="inp-group"><label class="inp-label">Ism</label><input class="inp" id="edit-name" placeholder="Ismingiz"></div>
+      <div class="inp-group"><label class="inp-label">Familya</label><input class="inp" id="edit-surname" placeholder="Familyangiz"></div>
+      <div class="inp-group"><label class="inp-label">Manzil</label><input class="inp" id="edit-addr" placeholder="Manzilingiz"></div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid var(--br);display:flex;gap:10px">
+      <button onclick="document.getElementById('modal-profile-edit').classList.remove('open')" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--br);background:#fff;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;color:var(--txl)">Bekor qilish</button>
+      <button onclick="Profile.saveEdit()" style="flex:1;padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--pr),var(--prd));color:#fff;border:none;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer">✅ Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ██████████ APP ██████████ -->
+<div id="app">
+
+<!-- SPLASH -->
+<div id="s-splash" class="scr active">
+  <div class="sp-orn" style="width:320px;height:320px;top:-100px;right:-80px"></div>
+  <div class="sp-orn" style="width:220px;height:220px;bottom:-60px;left:-70px"></div>
+  <div class="sp-content">
+    <div class="sp-icon">🏛️</div>
+    <div>
+      <div class="sp-title">Xiva<span>Go</span></div>
+      <div class="sp-sub">XIVA • XORAZM</div>
+    </div>
+    <div class="sp-tag"><span data-lang="splash-tag">Sevimli taomlaringiz<br>eshigingizgacha yetib keladi ✨</span></div>
+    <button class="sp-btn" onclick="Auth.checkAndGo()"><span data-lang="start">Boshlash</span> →</button>
+    <button class="sp-btn-sec" onclick="showAdmin()"><span data-lang="admin-panel">Admin Panel</span></button>
+    <div class="sp-langs" id="lang-selector">
+      <button class="lp on" onclick="Lang.set('uz')">UZ</button>
+      <button class="lp" onclick="Lang.set('ru')">RU</button>
+      <button class="lp" onclick="Lang.set('en')">EN</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="s-auth" class="scr">
+  <div class="sp-orn" style="width:300px;height:300px;top:-80px;right:-80px"></div>
+  <div style="padding:40px 0 20px;text-align:center;position:relative;z-index:2">
+    <div style="font-size:2.5rem">🏛️</div>
+    <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#fff;margin-top:10px">Xiva<span style="color:var(--gdl)">Go</span></div>
+    <div style="color:rgba(255,255,255,.6);font-size:.82rem;font-weight:700;margin-top:4px"><span data-lang="auth-title">Kirish / Ro'yxatdan o'tish</span></div>
+  </div>
+  <div class="auth-card" style="flex:1;overflow-y:auto">
+    <!-- Tabs -->
+    <div style="display:flex;gap:0;margin-bottom:24px;background:rgba(0,0,0,.06);border-radius:14px;padding:4px">
+      <button id="tab-login-btn" onclick="Auth.showTab('login')" style="flex:1;padding:10px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-weight:900;font-size:.88rem;cursor:pointer;background:var(--pr);color:#fff;transition:all .2s"><span data-lang="login">Kirish</span></button>
+      <button id="tab-reg-btn" onclick="Auth.showTab('reg')" style="flex:1;padding:10px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-weight:900;font-size:.88rem;cursor:pointer;background:transparent;color:var(--txl);transition:all .2s"><span data-lang="register">Ro'yxatdan o'tish</span></button>
+    </div>
+    <!-- Login -->
+    <div id="tab-login" class="tab-content active">
+      <div class="inp-group">
+        <label class="inp-label"><span data-lang="phone">Telefon raqami</span></label>
+        <div style="position:relative">
+          <span class="phone-prefix">+998</span>
+          <input class="inp inp-phone" id="login-phone" type="tel" placeholder="90 000 00 00" maxlength="12">
+        </div>
+      </div>
+      <button class="btn-pr" onclick="Auth.sendOTP('login')"><span data-lang="send-code">Kodni yuborish</span> 📲</button>
+      <div class="auth-switch" style="margin-top:20px"><span data-lang="no-account">Hisob yo'qmi?</span> <a onclick="Auth.showTab('reg')"><span data-lang="register">Ro'yxatdan o'ting</span></a></div>
+    </div>
+    <!-- Register -->
+    <div id="tab-reg" class="tab-content">
+      <div class="inp-group"><label class="inp-label"><span data-lang="first-name">Ism</span></label><input class="inp" id="reg-name" placeholder="Ismingiz"></div>
+      <div class="inp-group"><label class="inp-label"><span data-lang="last-name">Familya</span></label><input class="inp" id="reg-surname" placeholder="Familyangiz"></div>
+      <div class="inp-group"><label class="inp-label"><span data-lang="address">Yashash joyi</span></label><input class="inp" id="reg-addr" placeholder="Ko'cha, mahalla..."></div>
+      <div class="inp-group">
+        <label class="inp-label"><span data-lang="phone">Telefon raqami</span></label>
+        <div style="position:relative">
+          <span class="phone-prefix">+998</span>
+          <input class="inp inp-phone" id="reg-phone" type="tel" placeholder="90 000 00 00" maxlength="12">
+        </div>
+      </div>
+      <button class="btn-pr" onclick="Auth.sendOTP('reg')"><span data-lang="send-code">SMS kod yuborish</span> 📲</button>
+      <div class="auth-switch" style="margin-top:20px"><span data-lang="have-account">Hisobingiz bormi?</span> <a onclick="Auth.showTab('login')"><span data-lang="login">Kirish</span></a></div>
+    </div>
+  </div>
+</div>
+
+<!-- OTP -->
+<div id="s-otp" class="scr">
+  <div class="sp-orn" style="width:300px;height:300px;top:-80px;right:-80px"></div>
+  <div style="padding:40px 20px 20px;text-align:center;position:relative;z-index:2">
+    <div style="font-size:2.5rem">📲</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:#fff;margin-top:10px"><span data-lang="sms-code">SMS kod</span></div>
+    <div style="color:rgba(255,255,255,.6);font-size:.85rem;font-weight:700;margin-top:6px" id="otp-ph-show"><span data-lang="code-sent">Raqamingizga kod yuborildi</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-title"><span data-lang="enter-code">Kodni kiriting</span></div>
+    <div class="auth-sub"><span data-lang="demo-note">Demo uchun istalgan 4 raqam kiriting</span></div>
+    <div class="otp-inputs">
+      <input class="otp-inp" id="otp1" maxlength="1" oninput="Auth.otpNext(this,'otp2')" type="tel">
+      <input class="otp-inp" id="otp2" maxlength="1" oninput="Auth.otpNext(this,'otp3')" type="tel">
+      <input class="otp-inp" id="otp3" maxlength="1" oninput="Auth.otpNext(this,'otp4')" type="tel">
+      <input class="otp-inp" id="otp4" maxlength="1" oninput="Auth.otpNext(this,null)" type="tel">
+    </div>
+    <div class="otp-timer" id="otp-timer"><span data-lang="resend-in">Kodni qayta yuborish:</span> <strong id="otp-countdown">60</strong> <span data-lang="sec">sek</span></div>
+    <button class="btn-pr" onclick="Auth.verifyOTP()"><span data-lang="verify">Tasdiqlash</span> ✅</button>
+    <button style="background:none;border:none;color:var(--txl);font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;margin-top:14px;width:100%;text-align:center" onclick="Nav.go('auth')">← <span data-lang="back">Orqaga</span></button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="scr">
+  <div class="hdr">
+    <div class="hdr-glow"></div>
+    <div class="hdr-top">
+      <div class="hdr-loc">
+        <span>📍 <span data-lang="delivery-to">Yetkazib berish</span></span>
+        <strong>Xiva, Ichan Qal'a</strong>
+      </div>
+      <button class="hdr-av" onclick="Nav.tab('profile')">👤</button>
+    </div>
+    <div class="hdr-gr"><span data-lang="welcome">Assalomu alaykum</span>, <span id="home-greeting-name"><span data-lang="guest">Mehmon</span>! 👋</span></div>
+    <div class="srch-wrap">
+      <span class="srch-ico">🔍</span>
+      <input class="srch-inp" type="text" placeholder="Taom yoki restoran..." readonly onclick="Nav.go('search')">
+    </div>
+  </div>
+  <div class="body">
+    <div class="hbody">
+      <div class="sh"><span class="sh-t"><span data-lang="categories">Kategoriyalar</span></span></div>
+      <div class="cats" id="cats">
+        <button class="cat on" onclick="Cat.filter(this,'all')"><div class="cat-ico">🍽️</div><div class="cat-lbl"><span data-lang="all">Barchasi</span></div></button>
+        <button class="cat" onclick="Cat.filter(this,'milliy')"><div class="cat-ico">🍚</div><div class="cat-lbl"><span data-lang="national">Milliy</span></div></button>
+        <button class="cat" onclick="Cat.filter(this,'pizza')"><div class="cat-ico">🍕</div><div class="cat-lbl">Pizza</div></button>
+        <button class="cat" onclick="Cat.filter(this,'burger')"><div class="cat-ico">🍔</div><div class="cat-lbl">Burger</div></button>
+        <button class="cat" onclick="Cat.filter(this,'shorva')"><div class="cat-ico">🍜</div><div class="cat-lbl">Sho'rva</div></button>
+        <button class="cat" onclick="Cat.filter(this,'dessert')"><div class="cat-ico">🍰</div><div class="cat-lbl">Desert</div></button>
+        <button class="cat" onclick="Cat.filter(this,'salat')"><div class="cat-ico">🥗</div><div class="cat-lbl">Salat</div></button>
+        <button class="cat" onclick="Cat.filter(this,'kofe')"><div class="cat-ico">☕</div><div class="cat-lbl">Kofe</div></button>
+        <button class="cat" onclick="Cat.filter(this,'fastfood')"><div class="cat-ico">🍟</div><div class="cat-lbl">Fastfood</div></button>
+      </div>
+      <div class="promo" onclick="Toast.show('🎉 30% chegirma qo\'llanildi!')">
+        <div><h3>🎉 <span data-lang="first-order">Birinchi buyurtma</span></h3><p><span data-lang="discount-text">30% chegirma oling!</span></p></div>
+        <div class="promo-bdg">-30%</div>
+      </div>
+      
+      <!-- REKLAMA BANNERLARI -->
+      <div style="margin-top:16px;position:relative;overflow:hidden;border-radius:20px" id="banner-wrap">
+        <div id="banner-slides" style="display:flex;transition:transform .4s ease;will-change:transform">
+          <div style="min-width:100%;background:linear-gradient(135deg,#1565C0,#0D47A1);border-radius:20px;padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="Toast.show('🚴 Tez yetkazib berish xizmati!')">
+            <div><div style="color:#FFD54F;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700">⚡ 30 daqiqada</div><div style="color:rgba(255,255,255,.9);font-size:.8rem;margin-top:4px;font-weight:700">Kafolatli yetkazib berish</div></div>
+            <div style="font-size:3rem">🛵</div>
+          </div>
+          <div style="min-width:100%;background:linear-gradient(135deg,#2E7D32,#1B5E20);border-radius:20px;padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="Toast.show('🎁 Bonus dasturiga qo\'shiling!')">
+            <div><div style="color:#A5D6A7;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700">🎁 Bonus dasturi</div><div style="color:rgba(255,255,255,.9);font-size:.8rem;margin-top:4px;font-weight:700">Har 10 buyurtmada sovg'a!</div></div>
+            <div style="font-size:3rem">🎀</div>
+          </div>
+          <div style="min-width:100%;background:linear-gradient(135deg,#6A1B9A,#4A148C);border-radius:20px;padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="Toast.show('📱 Ilovamizni do\'stlaringizga tavsiya eting!')">
+            <div><div style="color:#CE93D8;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700">👫 Do'st taklif et</div><div style="color:rgba(255,255,255,.9);font-size:.8rem;margin-top:4px;font-weight:700">Ikkovingiz 10% chegirma!</div></div>
+            <div style="font-size:3rem">📱</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:8px;padding-bottom:4px" id="banner-dots">
+          <div style="width:20px;height:4px;border-radius:2px;background:var(--pr);transition:all .3s"></div>
+          <div style="width:8px;height:4px;border-radius:2px;background:rgba(0,0,0,.15);transition:all .3s"></div>
+          <div style="width:8px;height:4px;border-radius:2px;background:rgba(0,0,0,.15);transition:all .3s"></div>
+        </div>
+      </div>
+      <div class="sh" style="margin-top:20px"><span class="sh-t"><span data-lang="popular-rest">Mashhur Restoranlar</span></span><button class="sh-m"><span data-lang="all">Barchasi →</span></button></div>
+      <div id="rest-list"></div>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="bni on" onclick="Nav.tab('home')"><span class="bni-ico">🏠</span><span class="bni-lbl"><span data-lang="home">Asosiy</span></span></button>
+    <button class="bni" onclick="Nav.go('search')"><span class="bni-ico">🔍</span><span class="bni-lbl"><span data-lang="search">Qidirish</span></span></button>
+    <button class="bni" onclick="Nav.tab('cart')"><span class="bni-ico" style="position:relative">🛒<span class="cbadge" id="cb1"></span></span><span class="bni-lbl"><span data-lang="cart">Savat</span></span></button>
+    <button class="bni" onclick="Nav.tab('orders-user')"><span class="bni-ico">📦</span><span class="bni-lbl"><span data-lang="orders">Buyurtmalar</span></span></button>
+    <button class="bni" onclick="Nav.tab('profile')"><span class="bni-ico">👤</span><span class="bni-lbl"><span data-lang="profile">Profil</span></span></button>
+  </nav>
+</div>
+
+<!-- SEARCH -->
+<div id="s-search" class="scr">
+  <div class="topbar">
+    <button class="back-btn" onclick="Nav.back()">←</button>
+    <span class="topbar-t"><span data-lang="search">Qidirish</span></span>
+    <div style="width:38px"></div>
+  </div>
+  <div class="srch-box">
+    <span class="srch-box-ico">🔍</span>
+    <input id="srch-inp" type="text" placeholder="Taom yoki restoran..." oninput="Search.run(this.value)" autofocus>
+  </div>
+  <div class="body" id="srch-body">
+    <div style="padding:12px 16px">
+      <div class="sh"><span class="sh-t"><span data-lang="popular-searches">Mashhur qidiruvlar</span></span></div>
+      <div style="margin-bottom:16px">
+        <span class="chip" onclick="Search.set('Palov')">🍚 Palov</span>
+        <span class="chip" onclick="Search.set('Kabob')">🍢 Kabob</span>
+        <span class="chip" onclick="Search.set('Pizza')">🍕 Pizza</span>
+        <span class="chip" onclick="Search.set('Burger')">🍔 Burger</span>
+        <span class="chip" onclick="Search.set('Salat')">🥗 Salat</span>
+        <span class="chip" onclick="Search.set('Sho\'rva')">🍜 Sho'rva</span>
+      </div>
+      <div class="sh"><span class="sh-t"><span data-lang="all-restaurants">Barcha Restoranlar</span></span></div>
+      <div id="srch-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="s-detail" class="scr">
+  <div id="dt-hero" class="dt-hero">
+    <img id="dt-hero-img" src="" alt="" style="display:none">
+    <span id="dt-hero-emoji">🍚</span>
+    <button class="dt-back" onclick="Nav.back()">←</button>
+    <button class="dt-fav-btn" id="dt-fav" onclick="Fav.toggleCur()">🤍</button>
+  </div>
+  <div class="body">
+    <div id="dt-card" class="dt-card"></div>
+    <div class="mtabs" id="mtabs"></div>
+    <div id="menu-list" style="padding:4px 0 20px"></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div id="s-cart" class="scr">
+  <div class="topbar">
+    <button class="back-btn" onclick="Nav.back()">←</button>
+    <span class="topbar-t"><span data-lang="my-cart">Mening Savatim</span> 🛒</span>
+    <div style="width:38px"></div>
+  </div>
+  <div class="body" id="cart-body"></div>
+  <div id="cart-foot" style="flex-shrink:0;padding-bottom:max(16px,env(safe-area-inset-bottom))"></div>
+  <nav class="bnav">
+    <button class="bni" onclick="Nav.tab('home')"><span class="bni-ico">🏠</span><span class="bni-lbl"><span data-lang="home">Asosiy</span></span></button>
+    <button class="bni" onclick="Nav.go('search')"><span class="bni-ico">🔍</span><span class="bni-lbl"><span data-lang="search">Qidirish</span></span></button>
+    <button class="bni on"><span class="bni-ico" style="position:relative">🛒<span class="cbadge" id="cb2"></span></span><span class="bni-lbl"><span data-lang="cart">Savat</span></span></button>
+    <button class="bni" onclick="Nav.tab('orders-user')"><span class="bni-ico">📦</span><span class="bni-lbl"><span data-lang="orders">Buyurtmalar</span></span></button>
+    <button class="bni" onclick="Nav.tab('profile')"><span class="bni-ico">👤</span><span class="bni-lbl"><span data-lang="profile">Profil</span></span></button>
+  </nav>
+</div>
+
+<!-- USER ORDERS -->
+<div id="s-orders-user" class="scr">
+  <div class="topbar">
+    <button class="back-btn" onclick="Nav.back()">←</button>
+    <span class="topbar-t"><span data-lang="my-orders">Mening buyurtmalarim</span> 📦</span>
+    <div style="width:38px"></div>
+  </div>
+  <div class="body" style="padding:16px 0">
+    <div id="user-orders-list"></div>
+  </div>
+  <nav class="bnav">
+    <button class="bni" onclick="Nav.tab('home')"><span class="bni-ico">🏠</span><span class="bni-lbl"><span data-lang="home">Asosiy</span></span></button>
+    <button class="bni" onclick="Nav.go('search')"><span class="bni-ico">🔍</span><span class="bni-lbl"><span data-lang="search">Qidirish</span></span></button>
+    <button class="bni"><span class="bni-ico" style="position:relative">🛒<span class="cbadge" id="cb3"></span></span><span class="bni-lbl"><span data-lang="cart">Savat</span></span></button>
+    <button class="bni on"><span class="bni-ico">📦</span><span class="bni-lbl"><span data-lang="orders">Buyurtmalar</span></span></button>
+    <button class="bni" onclick="Nav.tab('profile')"><span class="bni-ico">👤</span><span class="bni-lbl"><span data-lang="profile">Profil</span></span></button>
+  </nav>
+</div>
+
+<!-- FAVORITES -->
+<div id="s-favorites" class="scr">
+  <div class="topbar"><button class="back-btn" onclick="Nav.back()">←</button><span class="topbar-t"><span data-lang="favorites">Sevimlilarim</span> ❤️</span><div style="width:38px"></div></div>
+  <div class="body" id="fav-body"></div>
+  <nav class="bnav">
+    <button class="bni" onclick="Nav.tab('home')"><span class="bni-ico">🏠</span><span class="bni-lbl"><span data-lang="home">Asosiy</span></span></button>
+    <button class="bni" onclick="Nav.go('search')"><span class="bni-ico">🔍</span><span class="bni-lbl"><span data-lang="search">Qidirish</span></span></button>
+    <button class="bni"><span class="bni-ico" style="position:relative">🛒<span class="cbadge" id="cb4"></span></span><span class="bni-lbl"><span data-lang="cart">Savat</span></span></button>
+    <button class="bni on"><span class="bni-ico">❤️</span><span class="bni-lbl"><span data-lang="favorites">Sevimli</span></span></button>
+    <button class="bni" onclick="Nav.tab('profile')"><span class="bni-ico">👤</span><span class="bni-lbl"><span data-lang="profile">Profil</span></span></button>
+  </nav>
+</div>
+
+<!-- SUCCESS -->
+<div id="s-success" class="scr">
+  <div class="suc-content">
+    <div class="suc-ico">✅</div>
+    <div class="suc-t"><span data-lang="order-accepted">Buyurtma qabul qilindi!</span></div>
+    <div class="suc-sub"><span data-lang="order-accepted-desc">Taomingiz tayyorlanmoqda.<br>Tez orada yetkazib beramiz!</span></div>
+    <div class="suc-num">
+      <p><span data-lang="order-number">Buyurtma raqami</span></p>
+      <strong id="ord-num">#XG-0001</strong>
+    </div>
+    <button class="suc-btn" onclick="Nav.go('tracking'); Trk.start()">📍 <span data-lang="track">Kuzatish</span> →</button>
+    <button class="suc-back" onclick="Nav.go('home')"><span data-lang="back-home">Bosh sahifaga qaytish</span></button>
+  </div>
+</div>
+
+<!-- TRACKING -->
+<div id="s-tracking" class="scr">
+  <div class="trk-hdr">
+    <h2 id="trk-num"><span data-lang="order">Buyurtma</span> #XG-0001</h2>
+    <p><span data-lang="real-time-tracking">Real vaqt kuzatuvi</span></p>
+  </div>
+  <div class="body">
+    <div class="trk-map">
+      <div class="map-grid"></div>
+      <div class="map-rh"></div>
+      <div class="map-rv"></div>
+      <div class="map-pin courier-drift" style="font-size:1.8rem;left:20%;top:48%">🛵</div>
+      <div class="map-pin" style="font-size:1.5rem;right:18%;top:35%">🏠</div>
+      <div class="map-pin" style="font-size:1.3rem;left:44%;top:55%">🏪</div>
+    </div>
+    <div class="trk-card">
+      <div class="eta-t" id="eta">18</div>
+      <div class="eta-l"><span data-lang="minutes-left">daqiqa qoldi</span></div>
+    </div>
+    <div class="stps">
+      <div class="stp done"><div class="stp-iw"><div class="stp-i">✅</div><div class="stp-line"></div></div><div><div class="stp-n"><span data-lang="order-accepted">Buyurtma qabul qilindi</span></div><div class="stp-t"><span data-lang="now">Hozir</span></div></div></div>
+      <div class="stp act"><div class="stp-iw"><div class="stp-i">👨‍🍳</div><div class="stp-line"></div></div><div><div class="stp-n"><span data-lang="preparing">Tayyorlanmoqda</span></div><div class="stp-t">~10 <span data-lang="min">daqiqa</span></div></div></div>
+      <div class="stp pnd"><div class="stp-iw"><div class="stp-i" style="font-size:.9rem">🛵</div><div class="stp-line"></div></div><div><div class="stp-n"><span data-lang="on-the-way">Yo'lda</span></div><div class="stp-t"><span data-lang="waiting">Kutilmoqda</span></div></div></div>
+      <div class="stp pnd"><div class="stp-iw"><div class="stp-i" style="font-size:.9rem">🏠</div></div><div><div class="stp-n"><span data-lang="delivered">Yetkazildi</span></div><div class="stp-t"><span data-lang="waiting">Kutilmoqda</span></div></div></div>
+    </div>
+    <div class="cour-card">
+      <div class="cour-av">🛵</div>
+      <div><div class="cour-name">Mansur Karimov</div><div class="cour-rt">⭐ 4.9 • 1,240 <span data-lang="deliveries">yetkazish</span></div></div>
+      <button class="call-btn" onclick="Toast.show(Lang.t('calling'))">📞</button>
+    </div>
+    <div style="padding:0 16px 20px"><button class="btn-pr" style="margin-top:8px" onclick="Nav.go('home')">🏠 <span data-lang="back-home">Bosh sahifaga</span></button></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="s-profile" class="scr">
+  <div class="prf-hdr">
+    <button class="prf-edit" onclick="Profile.openEdit()">✏️ <span data-lang="edit">Tahrirlash</span></button>
+    <div class="prf-av-w">
+      <div class="prf-av" id="prf-av-ico">👤</div>
+      <div class="prf-cam" onclick="Profile.openEdit()" style="cursor:pointer">📷</div>
+      <input type="file" id="prf-photo-input" accept="image/*" style="display:none" onchange="Profile.changePhoto(this)">
+    </div>
+    <div class="prf-name" id="prf-name-disp"><span data-lang="guest">Mehmon</span></div>
+    <div class="prf-ph" id="prf-phone-disp">+998 __ ___ ____</div>
+  </div>
+  <div class="body" style="padding-top:10px">
+    <div class="pstats">
+      <div class="pst"><strong id="pst-ord">0</strong><span><span data-lang="orders">Buyurtmalar</span></span></div>
+      <div class="pst"><strong>⭐ 4.8</strong><span><span data-lang="rating">Reyting</span></span></div>
+      <div class="pst"><strong id="pst-bonus">1,240</strong><span><span data-lang="bonus">Bonus</span></span></div>
+    </div>
+    <div class="bonus-card" onclick="Toast.show(Lang.t('bonus-card'))">
+      <div class="bc-info"><h3>🎁 <span data-lang="bonus-program">Bonus Dastur</span></h3><p><span data-lang="bonus-desc">Har 10 buyurtmada sovg'a!</span></p></div>
+      <div class="bc-pts"><strong id="pst-bonus2">1,240</strong><span><span data-lang="points">ball</span></span></div>
+    </div>
+    <div class="psec" style="margin-top:16px">
+      <div class="psec-h"><span data-lang="my-account">Mening hisobim</span></div>
+      <div class="pmenu">
+        <div class="pmi" onclick="Nav.tab('orders-user')"><div class="pmi-ico">📦</div><div><div class="pmi-n"><span data-lang="my-orders">Buyurtmalarim</span></div><div class="pmi-s"><span data-lang="orders-history">Barcha buyurtmalar tarixi</span></div></div><span class="pmi-arr">›</span></div>
+        <div class="pmi" onclick="Nav.tab('favorites')"><div class="pmi-ico">❤️</div><div><div class="pmi-n"><span data-lang="favorites">Sevimlilarim</span></div><div class="pmi-s"><span data-lang="saved-restaurants">Saqlangan restoranlar</span></div></div><span class="pmi-arr">›</span></div>
+        <div class="pmi" onclick="Toast.show(Lang.t('addresses'))"><div class="pmi-ico">📍</div><div><div class="pmi-n"><span data-lang="my-addresses">Manzillarim</span></div><div class="pmi-s"><span data-lang="delivery-addresses">Yetkazib berish manzillari</span></div></div><span class="pmi-arr">›</span></div>
+        <div class="pmi" onclick="Toast.show(Lang.t('payment-methods'))"><div class="pmi-ico">💳</div><div><div class="pmi-n"><span data-lang="payment-methods">To'lov usullari</span></div><div class="pmi-s"><span data-lang="cash-and-card">Karta va naqd pul</span></div></div><span class="pmi-arr">›</span></div>
+      </div>
+    </div>
+    <div class="psec" style="margin-top:16px">
+      <div class="psec-h"><span data-lang="help">Yordam</span></div>
+      <div class="pmenu">
+        <div class="pmi" onclick="window.location.href='tel:+998919165588'"><div class="pmi-ico">📞</div><div><div class="pmi-n"><span data-lang="support">Qo'llab-quvvatlash</span></div><div class="pmi-s">+998-91-916-55-88 • 24/7</div></div><span class="pmi-arr">›</span></div>
+        <div class="pmi" onclick="Toast.show(Lang.t('terms'))"><div class="pmi-ico">📋</div><div><div class="pmi-n"><span data-lang="terms">Foydalanish shartlari</span></div></div><span class="pmi-arr">›</span></div>
+        <div class="pmi" onclick="Auth.logout()" style="--pmi-ico-bg:rgba(200,80,42,.08)"><div class="pmi-ico" style="background:rgba(200,80,42,.08)">🚪</div><div><div class="pmi-n" style="color:var(--pr)"><span data-lang="logout">Chiqish</span></div></div><span class="pmi-arr">›</span></div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <nav class="bnav">
+    <button class="bni" onclick="Nav.tab('home')"><span class="bni-ico">🏠</span><span class="bni-lbl"><span data-lang="home">Asosiy</span></span></button>
+    <button class="bni" onclick="Nav.go('search')"><span class="bni-ico">🔍</span><span class="bni-lbl"><span data-lang="search">Qidirish</span></span></button>
+    <button class="bni" onclick="Nav.tab('cart')"><span class="bni-ico" style="position:relative">🛒<span class="cbadge" id="cb5"></span></span><span class="bni-lbl"><span data-lang="cart">Savat</span></span></button>
+    <button class="bni" onclick="Nav.tab('orders-user')"><span class="bni-ico">📦</span><span class="bni-lbl"><span data-lang="orders">Buyurtmalar</span></span></button>
+    <button class="bni on"><span class="bni-ico">👤</span><span class="bni-lbl"><span data-lang="profile">Profil</span></span></button>
+  </nav>
+</div>
+
+</div><!-- end app -->
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LANGUAGE SYSTEM
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Lang = {
+  current: 'uz',
+  
+  init() {
+    // Load saved language or use default
+    const saved = localStorage.getItem('xivago_lang');
+    if (saved && ['uz', 'ru', 'en'].includes(saved)) {
+      this.current = saved;
+    }
+    this.updateUI();
+  },
+  
+  set(lang) {
+    this.current = lang;
+    localStorage.setItem('xivago_lang', lang);
+    this.updateUI();
+    // Update page title
+    document.getElementById('page-title').textContent = `XivaGo — ${this.t('delivery')||'Taom Yetkazib Berish'}`;
+  },
+  
+  t(key) {
+    const langData = document.querySelector(`#lang-data [data-lang="${this.current}"]`);
+    if (!langData) return key;
+    const element = langData.querySelector(`[key="${key}"]`);
+    return element ? element.textContent : key;
+  },
+  
+  updateUI() {
+    // Only update elements inside #app and admin panels (not the lang-data hidden div)
+    document.querySelectorAll('#app [data-lang], #admin-wrapper [data-lang], #adm-login [data-lang]').forEach(el => {
+      const key = el.getAttribute('data-lang');
+      const val = this.t(key);
+      if (val !== key) el.textContent = val;
+    });
+    // Update language buttons
+    document.querySelectorAll('.lp').forEach(btn => {
+      const btnLang = btn.textContent.trim().toLowerCase();
+      btn.classList.toggle('on', btnLang === this.current || (this.current === 'en' && btnLang === 'en'));
+    });
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DATA
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const TELEGRAM_TOKEN = '8157193531:AAFIC7CO7W0a25R7mzrnZc5-256HDzbS7rQ';
+const TELEGRAM_CHAT_ID = '5657790788';
+
+// Food images - using high-quality food images from Unsplash
+const FOOD_IMAGES = {
+  // Milliy taomlar
+  'palov': 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400&h=400&fit=crop',
+  'dimlama': 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=400&fit=crop',
+  'manti': 'https://images.unsplash.com/photo-1627308595171-d1b5d67197d7?w=400&h=400&fit=crop',
+  'kabob': 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=400&fit=crop',
+  'shashlik': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=400&fit=crop',
+  'mastava': 'https://images.unsplash.com/photo-1541158382171-3e0f3a6f6523?w=400&h=400&fit=crop',
+  'lagman': 'https://images.unsplash.com/photo-1582878826629-39b7ad3f83f5?w=400&h=400&fit=crop',
+  'shorva': 'https://images.unsplash.com/photo-1541158382171-3e0f3a6f6523?w=400&h=400&fit=crop',
+  'samsa': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=400&fit=crop',
+  'norin': 'https://images.unsplash.com/photo-1562059390-a761a084768e?w=400&h=400&fit=crop',
+  'tandir-kabob': 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=400&fit=crop',
+  'osh-kovurma': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=400&fit=crop',
+  
+  // Burgerlar
+  'burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=400&fit=crop',
+  'double-burger': 'https://images.unsplash.com/photo-1553979459-d0a7a8a7f4d4?w=400&h=400&fit=crop',
+  'cheese-burger': 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&h=400&fit=crop',
+  'fries': 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400&h=400&fit=crop',
+  'chicken-burger': 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=400&h=400&fit=crop',
+  'hot-dog': 'https://images.unsplash.com/photo-1612392062631-94b7e5b7d282?w=400&h=400&fit=crop',
+  'wings': 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400&h=400&fit=crop',
+  'onion-rings': 'https://images.unsplash.com/photo-1639024471283-03518883512d?w=400&h=400&fit=crop',
+  
+  // Pizza
+  'pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=400&fit=crop',
+  'margherita': 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=400&h=400&fit=crop',
+  'pepperoni': 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=400&fit=crop',
+  'tiramisu': 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop',
+  'bbq-pizza': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=400&fit=crop',
+  'veggie-pizza': 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=400&fit=crop',
+  'calzone': 'https://images.unsplash.com/photo-1608855238293-a8853e7f7c98?w=400&h=400&fit=crop',
+  'pasta': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=400&fit=crop',
+  'bruschetta': 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=400&h=400&fit=crop',
+  
+  // Desertlar
+  'baklava': 'https://images.unsplash.com/photo-1519676867240-f03562e64548?w=400&h=400&fit=crop',
+  'cake': 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop',
+  'icecream': 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&h=400&fit=crop',
+  'cheesecake': 'https://images.unsplash.com/photo-1578775887804-699de7086ff9?w=400&h=400&fit=crop',
+  
+  // Ichimliklar
+  'tea': 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=400&fit=crop',
+  'juice': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400&h=400&fit=crop',
+  'cola': 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&h=400&fit=crop',
+  'coffee': 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&h=400&fit=crop',
+  
+  // Restoran logolari
+  'rest-xiva': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=400&fit=crop',
+  'rest-burger': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&h=400&fit=crop',
+  'rest-pizza': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=400&fit=crop',
+  'rest-shorva': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=400&h=400&fit=crop',
+  'rest-dessert': 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400&h=400&fit=crop',
+  'rest-salat': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop',
+  'rest-cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&h=400&fit=crop',
+};
+
+// Restoran va taomlar uchun rasmlar bilan boyitilgan ma'lumotlar
+let DB = [
+  {
+    id:1,
+    name:'Xiva Osh Markazi',
+    emoji:'🍚',
+    image: FOOD_IMAGES['rest-xiva'],
+    bg:'linear-gradient(135deg,#F0E68C,#DAA520)',
+    rating:4.9,
+    time:'20-35',
+    del:'Bepul',
+    tags:['milliy','palov'],
+    badge:'#1 Mashhur',
+    menu:[
+      {id:101,name:'Xiva Palovi',desc:'An\'anaviy Xiva uslubida tayyorlangan palov',price:35000,e:'🍚',image:FOOD_IMAGES['palov'],bg:'#FFF3CD',cat:'milliy'},
+      {id:102,name:'Dimlama',desc:'Sabzavotli go\'sht taomi',price:28000,e:'🥘',image:FOOD_IMAGES['dimlama'],bg:'#FFE4B5',cat:'milliy'},
+      {id:103,name:'Manti',desc:'Yirik qo\'l manti',price:22000,e:'🥟',image:FOOD_IMAGES['manti'],bg:'#FFF0F5',cat:'milliy'},
+      {id:104,name:'Kabob',desc:'Tandirda pishirilgan',price:32000,e:'🍢',image:FOOD_IMAGES['kabob'],bg:'#FFEBEE',cat:'milliy'},
+      {id:105,name:'Shashlik',desc:'Mol go\'shti, 200g',price:40000,e:'🍖',image:FOOD_IMAGES['shashlik'],bg:'#FCE4EC',cat:'milliy'},
+      {id:106,name:'Samsa',desc:'Tandirda pishirilgan samsa',price:8000,e:'🥐',image:FOOD_IMAGES['samsa'],bg:'#FFF8E1',cat:'milliy'},
+      {id:107,name:'Norin',desc:'An\'anaviy Xiva norini',price:25000,e:'🍝',image:FOOD_IMAGES['norin'],bg:'#FFF3CD',cat:'milliy'},
+      {id:108,name:'Tandir Kabob',desc:'Tandirda pishirilgan mol go\'shti',price:45000,e:'🥩',image:FOOD_IMAGES['tandir-kabob'],bg:'#FCE4EC',cat:'milliy'},
+      {id:109,name:'Osh Kovurma',desc:'Qovurilgan palov, tuxum bilan',price:30000,e:'🍳',image:FOOD_IMAGES['osh-kovurma'],bg:'#FFF8E1',cat:'milliy'},
+      {id:110,name:'Ko\'k choy',desc:'Toza tog\' ko\'k choy',price:5000,e:'🍵',image:FOOD_IMAGES['tea'],bg:'#E8F5E9',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:2,
+    name:'Ichan Qal\'a Burger',
+    emoji:'🍔',
+    image: FOOD_IMAGES['rest-burger'],
+    bg:'linear-gradient(135deg,#FFD700,#FF8C00)',
+    rating:4.7,
+    time:'15-25',
+    del:'Bepul',
+    tags:['burger','fastfood'],
+    badge:'🔥 Yangi',
+    menu:[
+      {id:201,name:'Classic Burger',desc:'Mol go\'shti, pomidor, salat',price:28000,e:'🍔',image:FOOD_IMAGES['burger'],bg:'#FFF8E1',cat:'burger'},
+      {id:202,name:'Double Smash',desc:'Ikki kotlet, maxsus sous',price:38000,e:'🍔',image:FOOD_IMAGES['double-burger'],bg:'#FFE0B2',cat:'burger'},
+      {id:203,name:'Cheesy Burger',desc:'4 xil pishloq',price:32000,e:'🧀',image:FOOD_IMAGES['cheese-burger'],bg:'#FFF9C4',cat:'burger'},
+      {id:204,name:'Kartoshka fri',desc:'Oltin qovurilgan',price:12000,e:'🍟',image:FOOD_IMAGES['fries'],bg:'#FFFDE7',cat:'fastfood'},
+      {id:205,name:'Chicken Burger',desc:'Qovurilgan tovuq, souslar',price:30000,e:'🍗',image:FOOD_IMAGES['chicken-burger'],bg:'#FFF3E0',cat:'burger'},
+      {id:206,name:'Hot Dog',desc:'Kolbasa, xantal, ketchup',price:18000,e:'🌭',image:FOOD_IMAGES['hot-dog'],bg:'#FFF8E1',cat:'fastfood'},
+      {id:207,name:'Tovuq qanoti',desc:'BBQ sous bilan 6 ta',price:25000,e:'🍗',image:FOOD_IMAGES['wings'],bg:'#FCE4EC',cat:'fastfood'},
+      {id:208,name:'Piyoz halqalari',desc:'Qovurilgan piyoz halqalari',price:14000,e:'🧅',image:FOOD_IMAGES['onion-rings'],bg:'#FFF8E1',cat:'fastfood'},
+      {id:209,name:'Cola 0.5L',desc:'Sovuq ichimlik',price:8000,e:'🥤',image:FOOD_IMAGES['cola'],bg:'#E3F2FD',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:3,
+    name:'Arkon Pizza',
+    emoji:'🍕',
+    image: FOOD_IMAGES['rest-pizza'],
+    bg:'linear-gradient(135deg,#FF6B6B,#C0392B)',
+    rating:4.6,
+    time:'25-40',
+    del:'Bepul',
+    tags:['pizza','italyan'],
+    badge:'⭐ Top',
+    menu:[
+      {id:301,name:'Margarita',desc:'Klassik italyan pizza',price:45000,e:'🍕',image:FOOD_IMAGES['margherita'],bg:'#FFEBEE',cat:'pizza'},
+      {id:302,name:'Pepperoni',desc:'Mol pepperoni, mozzarella',price:52000,e:'🍕',image:FOOD_IMAGES['pepperoni'],bg:'#FCE4EC',cat:'pizza'},
+      {id:303,name:'Kabobli Pizza',desc:'O\'zbek kabobi bilan',price:55000,e:'🍕',image:FOOD_IMAGES['pizza'],bg:'#F3E5F5',cat:'pizza'},
+      {id:304,name:'BBQ Chicken Pizza',desc:'BBQ sous, tovuq, piyoz',price:58000,e:'🍕',image:FOOD_IMAGES['bbq-pizza'],bg:'#FFEBEE',cat:'pizza'},
+      {id:305,name:'Sabzavotli Pizza',desc:'Yangi sabzavotlar, mozzarella',price:42000,e:'🌿',image:FOOD_IMAGES['veggie-pizza'],bg:'#E8F5E9',cat:'pizza'},
+      {id:306,name:'Calzone',desc:'Yopiq italyan pizza',price:48000,e:'🌯',image:FOOD_IMAGES['calzone'],bg:'#FFF3E0',cat:'pizza'},
+      {id:307,name:'Pasta Carbonara',desc:'Krem sous, betkon, tuxum',price:35000,e:'🍝',image:FOOD_IMAGES['pasta'],bg:'#FFF8E1',cat:'italyan'},
+      {id:308,name:'Bruschetta',desc:'Pomidorli italyan non',price:20000,e:'🥖',image:FOOD_IMAGES['bruschetta'],bg:'#FFF3CD',cat:'italyan'},
+      {id:309,name:'Tiramisu',desc:'Italyan deserti',price:25000,e:'🍰',image:FOOD_IMAGES['tiramisu'],bg:'#F3E5F5',cat:'dessert'},
+      {id:310,name:'Kofe',desc:'Kapuchino, latte yoki espresso',price:18000,e:'☕',image:FOOD_IMAGES['coffee'],bg:'#FFF3E0',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:4,
+    name:'Sho\'rva Uyi',
+    emoji:'🍜',
+    image: FOOD_IMAGES['rest-shorva'],
+    bg:'linear-gradient(135deg,#A8E6CF,#3D9970)',
+    rating:4.8,
+    time:'20-30',
+    del:'Bepul',
+    tags:['shorva','milliy'],
+    menu:[
+      {id:401,name:'Mastava',desc:'Guruchli milliy sho\'rva',price:18000,e:'🍜',image:FOOD_IMAGES['mastava'],bg:'#E8F5E9',cat:'shorva'},
+      {id:402,name:'Lagman',desc:'Qo\'lda tayyorlangan lagman',price:22000,e:'🍝',image:FOOD_IMAGES['lagman'],bg:'#E3F2FD',cat:'shorva'},
+      {id:403,name:'Sho\'rva',desc:'Mol go\'shti bilan sho\'rva',price:20000,e:'🥣',image:FOOD_IMAGES['shorva'],bg:'#FFF8E1',cat:'shorva'},
+      {id:404,name:'Qozon Kabob',desc:'Qozonda pishirilgan go\'sht',price:35000,e:'🍖',image:FOOD_IMAGES['kabob'],bg:'#FFEBEE',cat:'milliy'},
+      {id:405,name:'Chuchvara',desc:'Mol go\'shtli chuchvara',price:20000,e:'🥟',image:FOOD_IMAGES['manti'],bg:'#FFF0F5',cat:'milliy'},
+      {id:406,name:'Ko\'k choy',desc:'Toza ko\'k choy',price:4000,e:'🍵',image:FOOD_IMAGES['tea'],bg:'#E8F5E9',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:5,
+    name:'Xorazm Shirinliklari',
+    emoji:'🍰',
+    image: FOOD_IMAGES['rest-dessert'],
+    bg:'linear-gradient(135deg,#FFDEE9,#B5FFFC)',
+    rating:4.5,
+    time:'10-20',
+    del:'Bepul',
+    tags:['dessert','shirinlik'],
+    badge:'🍰 Sweet',
+    menu:[
+      {id:501,name:'Baklava',desc:'An\'anaviy sharqona shirinlik',price:15000,e:'🍯',image:FOOD_IMAGES['baklava'],bg:'#FFF3CD',cat:'dessert'},
+      {id:502,name:'Tort',desc:'Yangi tayyorlangan tort',price:35000,e:'🎂',image:FOOD_IMAGES['cake'],bg:'#F8BBD0',cat:'dessert'},
+      {id:503,name:'Muzqaymoq',desc:'3 ta shar, 4 xil ta\'m',price:18000,e:'🍦',image:FOOD_IMAGES['icecream'],bg:'#E3F2FD',cat:'dessert'},
+      {id:504,name:'Cheesecake',desc:'Strawberry sousli cheesecake',price:28000,e:'🍰',image:FOOD_IMAGES['cheesecake'],bg:'#FCE4EC',cat:'dessert'},
+      {id:505,name:'Tiramisu',desc:'Italyan deserti',price:22000,e:'🍮',image:FOOD_IMAGES['tiramisu'],bg:'#F3E5F5',cat:'dessert'},
+      {id:506,name:'Sharbat',desc:'Yangi meva sharbati',price:12000,e:'🥤',image:FOOD_IMAGES['juice'],bg:'#E8F5E9',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:6,
+    name:'Salat & Sog\'lom Ovqat',
+    emoji:'🥗',
+    image: FOOD_IMAGES['rest-salat'],
+    bg:'linear-gradient(135deg,#ABECD6,#56ab2f)',
+    rating:4.6,
+    time:'15-25',
+    del:'Bepul',
+    tags:['salat','sog\'lom'],
+    badge:'🌿 Yangi',
+    menu:[
+      {id:601,name:'Cezar Salat',desc:'Tovuq, suhariki, romali',price:22000,e:'🥗',image:FOOD_IMAGES['rest-salat'],bg:'#E8F5E9',cat:'salat'},
+      {id:602,name:'Grek Salat',desc:'Feta pishloq, zaytun, pomidor',price:25000,e:'🫙',image:FOOD_IMAGES['rest-salat'],bg:'#E3F2FD',cat:'salat'},
+      {id:603,name:'Vinegret',desc:'Milliy sabzavot salati',price:18000,e:'🥕',image:FOOD_IMAGES['dimlama'],bg:'#FFF3CD',cat:'salat'},
+      {id:604,name:'Olivier',desc:'Mayonezli uy salati',price:20000,e:'🥣',image:FOOD_IMAGES['shorva'],bg:'#FFF8E1',cat:'salat'},
+      {id:605,name:'Detoks sharbat',desc:'Sabzavot va meva aralashmasi',price:15000,e:'🥦',image:FOOD_IMAGES['juice'],bg:'#E8F5E9',cat:'ichimlik'},
+    ]
+  },
+  {
+    id:7,
+    name:'Xiva Kofe va Non',
+    emoji:'☕',
+    image: FOOD_IMAGES['rest-cafe'],
+    bg:'linear-gradient(135deg,#8B5E3C,#C8A07E)',
+    rating:4.4,
+    time:'10-20',
+    del:'Bepul',
+    tags:['kofe','non','breakfast'],
+    badge:'☕ Yangi',
+    menu:[
+      {id:701,name:'Kapuchino',desc:'Italyan kofe, sut ko\'pigi',price:18000,e:'☕',image:FOOD_IMAGES['coffee'],bg:'#FFF3E0',cat:'kofe'},
+      {id:702,name:'Latte',desc:'Yumshoq sut kofe',price:20000,e:'🥛',image:FOOD_IMAGES['coffee'],bg:'#FFF3E0',cat:'kofe'},
+      {id:703,name:'Espresso',desc:'Kuchli qora kofe',price:12000,e:'☕',image:FOOD_IMAGES['coffee'],bg:'#3E2723',cat:'kofe'},
+      {id:704,name:'Croissant',desc:'Yangi pishirilgan croissant',price:15000,e:'🥐',image:FOOD_IMAGES['samsa'],bg:'#FFF8E1',cat:'non'},
+      {id:705,name:'Choy va no\'xat',desc:'Ko\'k choy va no\'xat non',price:10000,e:'🍵',image:FOOD_IMAGES['tea'],bg:'#E8F5E9',cat:'non'},
+      {id:706,name:'Tost',desc:'2 ta tost, yog\' va murabbo',price:12000,e:'🍞',image:FOOD_IMAGES['bruschetta'],bg:'#FFF3CD',cat:'non'},
+    ]
+  },
+];
+
+// Storage
+let currentUser = JSON.parse(localStorage.getItem('xivago_user') || 'null');
+let orders = JSON.parse(localStorage.getItem('xivago_orders') || '[]');
+let adminOrders = JSON.parse(localStorage.getItem('xivago_admin_orders') || '[]');
+let adminRestaurants = JSON.parse(localStorage.getItem('xivago_admin_rests') || JSON.stringify([
+  {id:1,name:'Xiva Osh Markazi',owner:'Alibek Yusupov',phone:'+998901234567',addr:'Ichan Qal\'a, 12',status:'active',contract:'2025-01-15',dbId:1},
+  {id:2,name:'Ichan Qal\'a Burger',owner:'Sherzod Mirzayev',phone:'+998909876543',addr:'Polvon darvoza, 5',status:'active',contract:'2025-02-20',dbId:2},
+  {id:3,name:'Arkon Pizza',owner:'Nodira Xasanova',phone:'+998935556677',addr:'Xorazm ko\'chasi, 8',status:'pending',contract:'',dbId:3},
+  {id:4,name:'Sho\'rva Uyi',owner:'Bahodir Toshmatov',phone:'+998932223344',addr:'Allaquli ota, 22',status:'active',contract:'2025-03-01',dbId:4},
+  {id:5,name:'Xorazm Shirinliklari',owner:'Gulnora Nazarova',phone:'+998935551122',addr:'Xiva, Markaziy ko\'cha, 5',status:'active',contract:'2025-04-01',dbId:5},
+  {id:6,name:'Salat & Sog\'lom Ovqat',owner:'Aziz Raximov',phone:'+998912223344',addr:'Xiva, 7-mahalla, 3',status:'active',contract:'2025-04-10',dbId:6},
+  {id:7,name:'Xiva Kofe va Non',owner:'Barno Sobirov',phone:'+998935554433',addr:'Xiva, Turist ko\'chasi, 2',status:'pending',contract:'',dbId:7},
+]));
+let adminUsers = JSON.parse(localStorage.getItem('xivago_admin_users') || '[]');
+
+let cart = [];
+let favs = new Set();
+let curRest = null;
+let ordCount = 0;
+let etaTmr = null, etaVal = 18;
+let prevScr = [];
+let otpTimer = null;
+let otpMode = 'login';
+let tempRegData = {};
+
+function saveData(){
+  localStorage.setItem('xivago_orders', JSON.stringify(orders));
+  localStorage.setItem('xivago_admin_orders', JSON.stringify(adminOrders));
+  localStorage.setItem('xivago_admin_rests', JSON.stringify(adminRestaurants));
+  localStorage.setItem('xivago_admin_users', JSON.stringify(adminUsers));
+  if(currentUser) localStorage.setItem('xivago_user', JSON.stringify(currentUser));
+}
+
+function fmt(n){return n.toLocaleString('uz-UZ')}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TELEGRAM
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function sendTelegramMsg(text){
+  try{
+    const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+    await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text,parse_mode:'HTML'})
+    });
+  }catch(e){console.log('TG error:',e)}
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Toast={
+  t:null,
+  show(msg){
+    const el=document.getElementById('toast');
+    el.textContent=msg;el.classList.add('show');
+    clearTimeout(Toast.t);
+    Toast.t=setTimeout(()=>el.classList.remove('show'),2800);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NAVIGATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Nav={
+  cur:'splash',
+  go(id){
+    const cur=document.getElementById('s-'+Nav.cur);
+    const next=document.getElementById('s-'+id);
+    if(!next) return;
+    if(cur) cur.classList.add('out-left');
+    setTimeout(()=>{if(cur){cur.classList.remove('active','out-left')}},300);
+    next.classList.add('active');
+    prevScr.push(Nav.cur);
+    Nav.cur=id;
+    Nav.afterNav(id);
+  },
+  tab(id){
+    // Auth-gated screens
+    const gated=['cart','orders-user','favorites','profile'];
+    if(gated.includes(id)&&!currentUser){
+      Toast.show('❌ Avval ro\'yxatdan o\'ting yoki kiring!');
+      Nav.go('auth');
+      return;
+    }
+    const cur=document.getElementById('s-'+Nav.cur);
+    const next=document.getElementById('s-'+id);
+    if(!next) return;
+    if(cur){cur.classList.remove('active','out-left')}
+    next.classList.add('active');
+    prevScr=[];
+    Nav.cur=id;
+    Nav.afterNav(id);
+  },
+  back(){
+    const prev=prevScr.pop()||'home';
+    const cur=document.getElementById('s-'+Nav.cur);
+    const next=document.getElementById('s-'+prev);
+    if(cur){cur.classList.remove('active')}
+    if(next){next.classList.add('active')}
+    Nav.cur=prev;
+  },
+  afterNav(id){
+    if(id==='cart') Cart.render();
+    if(id==='favorites') Fav.render();
+    if(id==='profile') Profile.update();
+    if(id==='orders-user') UserOrders.render();
+    if(id==='home'){
+      renderRests(document.getElementById('rest-list'),DB);
+      if(currentUser) document.getElementById('home-greeting-name').textContent=(currentUser.name||Lang.t('guest'))+' 👋';
+      else document.getElementById('home-greeting-name').textContent=Lang.t('guest')+' 👋';
+      setTimeout(()=>Banner.init(),200);
+    }
+    if(id==='search') Search.render(DB);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Auth={
+  checkAndGo(){
+    if(currentUser) Nav.go('home');
+    else Nav.go('auth');
+  },
+  showTab(tab){
+    document.getElementById('tab-login').classList.toggle('active',tab==='login');
+    document.getElementById('tab-reg').classList.toggle('active',tab==='reg');
+    document.getElementById('tab-login-btn').style.background = tab==='login'?'var(--pr)':'transparent';
+    document.getElementById('tab-login-btn').style.color = tab==='login'?'#fff':'var(--txl)';
+    document.getElementById('tab-reg-btn').style.background = tab==='reg'?'var(--pr)':'transparent';
+    document.getElementById('tab-reg-btn').style.color = tab==='reg'?'#fff':'var(--txl)';
+  },
+  sendOTP(mode){
+    if(mode==='reg'){
+      const name=document.getElementById('reg-name').value.trim();
+      const surname=document.getElementById('reg-surname').value.trim();
+      const addr=document.getElementById('reg-addr').value.trim();
+      const phone=document.getElementById('reg-phone').value.trim();
+      if(!name||!surname||!addr||!phone){Toast.show('❌ Barcha maydonlarni to\'ldiring!');return;}
+      tempRegData={name,surname,addr,phone};
+      document.getElementById('otp-ph-show').textContent=`+998 ${phone} ga kod yuborildi`;
+    } else {
+      const phone=document.getElementById('login-phone').value.trim();
+      if(!phone){Toast.show('❌ Telefon raqamini kiriting!');return;}
+      tempRegData={phone};
+      document.getElementById('otp-ph-show').textContent=`+998 ${phone} ga kod yuborildi`;
+    }
+    otpMode=mode;
+    Nav.go('otp');
+    Auth.startOTPTimer();
+    Toast.show('📲 SMS kod yuborildi (demo: 1234)');
+  },
+  startOTPTimer(){
+    let sec=60;
+    document.getElementById('otp-countdown').textContent=sec;
+    clearInterval(otpTimer);
+    otpTimer=setInterval(()=>{
+      sec--;
+      document.getElementById('otp-countdown').textContent=sec;
+      if(sec<=0){clearInterval(otpTimer);document.getElementById('otp-timer').innerHTML='<a style="color:var(--pr);cursor:pointer;font-weight:900" onclick="Toast.show(\'Qayta yuborildi!\')">Qayta yuborish</a>';}
+    },1000);
+  },
+  otpNext(el,nextId){
+    if(el.value&&nextId) document.getElementById(nextId).focus();
+    const all=['otp1','otp2','otp3','otp4'].map(id=>document.getElementById(id).value).join('');
+    if(all.length===4) setTimeout(()=>Auth.verifyOTP(),100);
+  },
+  verifyOTP(){
+    const code=['otp1','otp2','otp3','otp4'].map(id=>document.getElementById(id).value).join('');
+    if(code.length!==4){Toast.show('❌ 4 raqamli kod kiriting');return;}
+    if(otpMode==='reg'){
+      const user={
+        id:Date.now(),
+        name:tempRegData.name,
+        surname:tempRegData.surname,
+        addr:tempRegData.addr,
+        phone:tempRegData.phone,
+        orders:0,
+        bonus:0,
+        joinDate:new Date().toLocaleDateString('uz-UZ')
+      };
+      currentUser=user;
+      localStorage.setItem('xivago_user',JSON.stringify(user));
+      // Firebase ga saqlash
+      if(window._firebaseReady) window.FB.saveUser(user);
+      if(!adminUsers.find(u=>u.id===user.id)) adminUsers.push(user);
+      saveData();
+      Toast.show('🎉 Ro\'yxatdan o\'tdingiz!');
+    } else {
+      // Login - existing user check
+      const found = adminUsers.find(u => u.phone === tempRegData.phone);
+      if(found) {
+        currentUser = found;
+        localStorage.setItem('xivago_user', JSON.stringify(found));
+      } else {
+        // Yangi user sifatida
+        const user = {
+          id: Date.now(),
+          name: 'Foydalanuvchi',
+          surname: '',
+          phone: tempRegData.phone,
+          addr: '',
+          orders: 0,
+          bonus: 0,
+          joinDate: new Date().toLocaleDateString('uz-UZ')
+        };
+        currentUser = user;
+        localStorage.setItem('xivago_user', JSON.stringify(user));
+        if(window._firebaseReady) window.FB.saveUser(user);
+        adminUsers.push(user);
+        saveData();
+      }
+      Toast.show('✅ Muvaffaqiyatli kirdingiz!');
+    }
+    ['otp1','otp2','otp3','otp4'].forEach(id=>document.getElementById(id).value='');
+    Nav.go('home');
+  },
+  logout(){
+    currentUser=null;
+    localStorage.removeItem('xivago_user');
+    cart=[];Cart.badge();
+    Nav.tab('splash');
+    Toast.show('👋 Chiqildi');
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RENDER RESTAURANTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderRests(el,list){
+  if(!el) return;
+  el.innerHTML=list.length?list.map(r=>`
+    <div class="rc" onclick="Rest.open(${r.id})">
+      <div class="rc-img">
+        <img src="${r.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=400&fit=crop'}" alt="${r.name}">
+        <span style="font-size:3.5rem;position:relative;z-index:1;background:rgba(0,0,0,.3);padding:8px 16px;border-radius:40px;color:#fff;backdrop-filter:blur(4px)">${r.emoji}</span>
+        ${r.badge?`<span class="${r.status==='inactive'?'rc-closed':'rc-badge'}">${r.badge}</span>`:''}
+        <button class="rc-fav" id="rf-${r.id}" onclick="event.stopPropagation();Fav.toggle(${r.id})">${favs.has(r.id)?'❤️':'🤍'}</button>
+      </div>
+      <div class="rc-info">
+        <div class="rc-name">${r.name}</div>
+        <div class="rc-meta">
+          <span>⭐ ${r.rating}</span>
+          <span>⏱️ ${r.time} ${Lang.t('min')}</span>
+          <span>🛵 ${r.del}</span>
+          ${r.tags.map(t=>`<span>#${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>`).join(''):`<div class="empty-box"><div class="empty-ico">🍽️</div><h3>${Lang.t('no-restaurants')}</h3><p>${Lang.t('try-different')}</p></div>`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CATEGORIES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Cat={
+  filter(el,cat){
+    document.querySelectorAll('.cat').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    const list=cat==='all'?DB:DB.filter(r=>r.tags.includes(cat));
+    renderRests(document.getElementById('rest-list'),list);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RESTAURANT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Rest={
+  open(id){
+    curRest=DB.find(r=>r.id===id);
+    if(!curRest) return;
+    const hero=document.getElementById('dt-hero');
+    const heroImg = document.getElementById('dt-hero-img');
+    const heroEmoji = document.getElementById('dt-hero-emoji');
+    
+    heroImg.src = curRest.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=400&fit=crop';
+    heroImg.style.display = 'block';
+    heroEmoji.textContent = curRest.emoji;
+    
+    [...hero.children].forEach(c=>{
+      if(!c.classList.contains('dt-back') && c.id !== 'dt-fav' && c.id !== 'dt-hero-img' && c.id !== 'dt-hero-emoji'){
+        c.remove();
+      }
+    });
+    
+    document.getElementById('dt-fav').textContent=favs.has(curRest.id)?'❤️':'🤍';
+    document.getElementById('dt-card').innerHTML=`
+      <div class="dt-name">${curRest.name}</div>
+      <div class="dt-tags">${curRest.tags.map(t=>`<span class="dt-tag">${t}</span>`).join('')}</div>
+      <div class="dt-stats">
+        <div class="dts"><strong>⭐ ${curRest.rating}</strong><span>${Lang.t('rating')}</span></div>
+        <div class="dts"><strong>${curRest.time.split('-')[0]} ${Lang.t('min')}</strong><span>${Lang.t('time')}</span></div>
+        <div class="dts"><strong>${curRest.del}</strong><span>${Lang.t('delivery')}</span></div>
+      </div>`;
+    document.getElementById('mtabs').innerHTML=
+      `<button class="mtab on" onclick="Rest.menuTab(this,'all')">${Lang.t('all')}</button>`+
+      curRest.tags.map(t=>`<button class="mtab" onclick="Rest.menuTab(this,'${t}')">${t}</button>`).join('');
+    Rest.renderMenu(curRest.menu);
+    Nav.go('detail');
+  },
+  renderMenu(items){
+    document.getElementById('menu-list').innerHTML=items.map(item=>{
+      const inc=cart.find(c=>c.id===item.id);
+      return `<div class="mi">
+        <div class="mi-img">
+          <img src="${item.image}" alt="${item.name}">
+          <span>${item.e}</span>
+        </div>
+        <div class="mi-info">
+          <div class="mi-name">${item.name}</div>
+          <div class="mi-desc">${item.desc}</div>
+          <div class="mi-bot">
+            <div class="mi-pr">${fmt(item.price)} <small>${Lang.t('sum')}</small></div>
+            <button class="addbtn${inc?' added':''}" id="ab-${item.id}" onclick="Cart.add(${item.id})">${inc?'✓':'+'}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  },
+  menuTab(el,cat){
+    document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+    el.classList.add('on');
+    const items=cat==='all'?curRest.menu:curRest.menu.filter(m=>m.cat===cat);
+    Rest.renderMenu(items);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FAVORITES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Fav={
+  toggle(id){
+    if(favs.has(id)){favs.delete(id);Toast.show(Lang.t('removed-from-fav'));}
+    else{favs.add(id);Toast.show('❤️ ' + Lang.t('added-to-fav'));}
+    document.querySelectorAll(`#rf-${id}`).forEach(el=>el.textContent=favs.has(id)?'❤️':'🤍');
+  },
+  toggleCur(){
+    if(!curRest) return;
+    Fav.toggle(curRest.id);
+    document.getElementById('dt-fav').textContent=favs.has(curRest.id)?'❤️':'🤍';
+  },
+  render(){
+    const el=document.getElementById('fav-body');
+    if(!favs.size){
+      el.innerHTML=`<div class="empty-box"><div class="empty-ico">❤️</div><h3>${Lang.t('no-favorites')}</h3><p>${Lang.t('add-to-fav')}</p><button class="empty-btn" onclick="Nav.tab('home')">${Lang.t('view-restaurants')}</button></div>`;
+      return;
+    }
+    renderRests(el,DB.filter(r=>favs.has(r.id)));
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CART
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Cart={
+  add(itemId){
+    if(!currentUser){Toast.show('❌ ' + Lang.t('login-first'));Nav.go('auth');return;}
+    let found=null;
+    for(const r of DB){found=r.menu.find(m=>m.id===itemId);if(found){found={...found,rn:r.name,rid:r.id,image:found.image};break;}}
+    if(!found) return;
+    const ex=cart.find(c=>c.id===itemId);
+    if(ex){ex.qty++;Toast.show(`+1 ${Lang.t('added')}!`);}
+    else{cart.push({...found,qty:1});Toast.show('🛒 ' + Lang.t('added-to-cart'));}
+    Cart.badge();
+    const btn=document.getElementById('ab-'+itemId);
+    if(btn){btn.classList.add('added');btn.textContent='✓';}
+  },
+  upd(id,d){
+    const item=cart.find(c=>c.id===id);
+    if(!item) return;
+    item.qty+=d;
+    if(item.qty<=0) cart=cart.filter(c=>c.id!==id);
+    Cart.badge();Cart.render();
+  },
+  rem(id){cart=cart.filter(c=>c.id!==id);Cart.badge();Cart.render();},
+  badge(){
+    const n=cart.reduce((s,c)=>s+c.qty,0);
+    ['cb1','cb2','cb3','cb4','cb5'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el) return;
+      el.textContent=n;el.classList.toggle('on',n>0);
+    });
+  },
+  render(){
+    const body=document.getElementById('cart-body');
+    const foot=document.getElementById('cart-foot');
+    if(!cart.length){
+      body.innerHTML=`<div class="empty-box"><div class="empty-ico">🛒</div><h3>${Lang.t('empty-cart')}</h3><p>${Lang.t('add-items')}</p></div>`;
+      foot.innerHTML='';return;
+    }
+    const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+    const del=0;const disc=Math.round(sub*.15);const tot=sub-disc+del;
+    body.innerHTML=`<div style="padding:8px 0 4px">
+      ${cart.map(item=>`
+        <div class="ci">
+          <div class="ci-img">
+            <img src="${item.image}" alt="${item.name}">
+            <span>${item.e}</span>
+          </div>
+          <div class="ci-info">
+            <div class="ci-name">${item.name}</div>
+            <div style="font-size:.73rem;color:var(--txl);font-weight:700">${item.rn}</div>
+            <div class="ci-pr">${fmt(item.price)} ${Lang.t('sum')}</div>
+            <div class="qc">
+              <button class="qb" onclick="Cart.upd(${item.id},-1)">−</button>
+              <span class="qn">${item.qty}</span>
+              <button class="qb" onclick="Cart.upd(${item.id},1)">+</button>
+            </div>
+          </div>
+          <button class="ci-del" onclick="Cart.rem(${item.id})">🗑️</button>
+        </div>`).join('')}
+      <div class="dcard">
+        <div class="dcard-t">📍 ${Lang.t('delivery-address')}</div>
+        <div class="dcard-row">
+          <div class="dcard-ic">🏠</div>
+          <div class="dcard-txt"><strong>${currentUser?currentUser.addr||Lang.t('no-address'):Lang.t('no-address')}</strong><span>${Lang.t('khiva-city')}</span></div>
+        </div>
+      </div>
+      <div class="sumcard">
+        <div class="sr"><span>${Lang.t('subtotal')}</span><strong>${fmt(sub)} ${Lang.t('sum')}</strong></div>
+        <div class="sr"><span>${Lang.t('delivery')}</span><strong class="green">${Lang.t('free')} 🎉</strong></div>
+        <div class="sr"><span>${Lang.t('discount')} (-15%)</span><strong style="color:var(--pr)">-${fmt(disc)} ${Lang.t('sum')}</strong></div>
+        <div class="sr tot"><span>${Lang.t('total')}</span><strong>${fmt(tot)} ${Lang.t('sum')}</strong></div>
+      </div>
+    </div>`;
+    foot.innerHTML=`<button class="ordbtn" onclick="Cart.order(${tot})">${Lang.t('checkout')}<span>${fmt(tot)} ${Lang.t('sum')} →</span></button>`;
+  },
+  async order(tot){
+    if(!currentUser){Toast.show('❌ ' + Lang.t('login-first'));Nav.go('auth');return;}
+    ordCount++;
+    const orderNum=`#XG-${String(ordCount).padStart(4,'0')}`;
+    const restName=cart[0]?.rn||'Noma\'lum';
+    const itemsSummary=cart.map(c=>`${c.name} x${c.qty}`).join(', ');
+    const now=new Date();
+    
+    const newOrder={
+      id:Date.now(),
+      num:orderNum,
+      userId:String(currentUser.id),
+      userName:`${currentUser.name} ${currentUser.surname||''}`.trim(),
+      userPhone:currentUser.phone,
+      userAddr:currentUser.addr||'',
+      rest:restName,
+      items:itemsSummary,
+      cartItems:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,emoji:c.e})),
+      total:tot,
+      status:'new',
+      time:now.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),
+      date:now.toLocaleDateString('uz-UZ')
+    };
+    
+    // Firebase ga saqlash
+    let fbId = null;
+    if(window._firebaseReady) {
+      fbId = await window.FB.addOrder(newOrder);
+      newOrder.fbId = fbId;
+    }
+    
+    // Local ham saqlash (offline uchun)
+    orders.push(newOrder);
+    adminOrders.unshift(newOrder);
+    if(currentUser){currentUser.orders=(currentUser.orders||0)+1;localStorage.setItem('xivago_user',JSON.stringify(currentUser));}
+    saveData();
+    
+    // Telegram notification
+    sendTelegramMsg(`🛒 <b>Yangi buyurtma!</b> ${orderNum}\n👤 ${newOrder.userName}\n📞 +998 ${currentUser.phone}\n📍 ${newOrder.userAddr||'Ko\'rsatilmagan'}\n🏪 ${restName}\n🍽️ ${itemsSummary}\n💰 ${fmt(tot)} so'm\n⏰ ${newOrder.time}`);
+    
+    cart=[];Cart.badge();
+    document.getElementById('ord-num').textContent=orderNum;
+    document.getElementById('trk-num').textContent='Buyurtma №' + orderNum;
+    Nav.go('success');
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// USER ORDERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const UserOrders={
+  unsubscribe: null,
+  render(){
+    const el=document.getElementById('user-orders-list');
+    if(!currentUser){
+      el.innerHTML=`<div class="empty-box"><div class="empty-ico">📦</div><h3>Kirish kerak</h3></div>`;
+      return;
+    }
+    // Firebase real-time
+    if(window._firebaseReady) {
+      if(this.unsubscribe) this.unsubscribe();
+      this.unsubscribe = window.FB.listenUserOrders(String(currentUser.id), fbOrders => {
+        UserOrders._renderList(el, fbOrders);
+      });
+    } else {
+      const myOrders=orders.filter(o=>o.userId===currentUser?.id);
+      UserOrders._renderList(el, myOrders.slice().reverse());
+    }
+  },
+  _renderList(el, myOrders){
+    if(!myOrders.length){
+      el.innerHTML=`<div class="empty-box"><div class="empty-ico">📦</div><h3>${Lang.t('no-orders')}</h3><p>${Lang.t('place-first-order')}</p><button class="empty-btn" onclick="Nav.tab('home')">${Lang.t('view-restaurants')}</button></div>`;
+      return;
+    }
+    el.innerHTML=myOrders.map(o=>`
+      <div class="ord-item">
+        <div class="ord-hd">
+          <div class="ord-num">${o.num}</div>
+          <div class="ord-status ${o.status==='done'?'done':o.status==='cancel'?'cancel':'active'}">${
+            {new:'🆕 Yangi',preparing:'👨‍🍳 Tayyorlanmoqda',delivering:'🛵 Yetkazilmoqda',done:'✅ Yetkazildi',cancel:'❌ Bekor qilindi'}[o.status]||o.status
+          }</div>
+        </div>
+        <div class="ord-rest">🏪 ${o.rest} • ${o.time||''}, ${o.date||''}</div>
+        <div class="ord-items">${o.items}</div>
+        <div class="ord-price">${fmt(o.total)} so'm</div>
+        <div class="ord-action">
+          <button class="ord-btn pr" onclick="Nav.go('tracking');Trk.start()">📍 Kuzatish</button>
+          <button class="ord-btn sec" onclick="Toast.show('🔄 Qayta buyurtma berildi!')">🔄 Qayta</button>
+        </div>
+      </div>`).join('');
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SEARCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Search={
+  run(q){
+    const list=q.trim()?DB.filter(r=>r.name.toLowerCase().includes(q.toLowerCase())||r.tags.some(t=>t.toLowerCase().includes(q.toLowerCase()))||r.menu.some(m=>m.name.toLowerCase().includes(q.toLowerCase()))):DB;
+    Search.render(list);
+  },
+  render(list){renderRests(document.getElementById('srch-results'),list);},
+  set(q){document.getElementById('srch-inp').value=q;Search.run(q);}
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TRACKING
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Trk={
+  start(){
+    if(etaTmr) clearInterval(etaTmr);
+    etaVal=18;
+    document.getElementById('eta').textContent=etaVal;
+    etaTmr=setInterval(()=>{
+      if(etaVal>0){etaVal--;document.getElementById('eta').textContent=etaVal;}
+      else clearInterval(etaTmr);
+    },1000);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PROFILE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Profile={
+  update(){
+    if(!currentUser) return;
+    const name=`${currentUser.name||''} ${currentUser.surname||''}`.trim()||Lang.t('guest');
+    document.getElementById('prf-name-disp').textContent=name;
+    document.getElementById('prf-phone-disp').textContent=`+998 ${currentUser.phone||'__ ___ ____'}`;
+    const cnt=orders.filter(o=>o.userId===currentUser.id).length;
+    document.getElementById('pst-ord').textContent=cnt;
+    const bonus=fmt(currentUser.bonus||0);
+    document.getElementById('pst-bonus').textContent=bonus;
+    document.getElementById('pst-bonus2').textContent=bonus;
+    // Update avatar
+    if(currentUser.photo){
+      document.getElementById('prf-av-ico').style.backgroundImage=`url(${currentUser.photo})`;
+      document.getElementById('prf-av-ico').style.backgroundSize='cover';
+      document.getElementById('prf-av-ico').style.backgroundPosition='center';
+      document.getElementById('prf-av-ico').textContent='';
+    } else {
+      document.getElementById('prf-av-ico').textContent=currentUser.name?currentUser.name[0].toUpperCase():'👤';
+    }
+  },
+  openEdit(){
+    if(!currentUser){Toast.show('❌ Avval ro\'yxatdan o\'ting!');Nav.go('auth');return;}
+    document.getElementById('edit-name').value=currentUser.name||'';
+    document.getElementById('edit-surname').value=currentUser.surname||'';
+    document.getElementById('edit-addr').value=currentUser.addr||'';
+    const prev=document.getElementById('edit-avatar-preview');
+    if(currentUser.photo){
+      prev.style.backgroundImage=`url(${currentUser.photo})`;
+      prev.style.backgroundSize='cover';
+      prev.style.backgroundPosition='center';
+      prev.textContent='';
+    } else {
+      prev.textContent=currentUser.name?currentUser.name[0].toUpperCase():'👤';
+    }
+    document.getElementById('modal-profile-edit').classList.add('open');
+  },
+  saveEdit(){
+    if(!currentUser) return;
+    const name=document.getElementById('edit-name').value.trim();
+    const surname=document.getElementById('edit-surname').value.trim();
+    const addr=document.getElementById('edit-addr').value.trim();
+    if(!name){Toast.show('❌ Ism kiritish shart!');return;}
+    currentUser.name=name;
+    currentUser.surname=surname;
+    currentUser.addr=addr;
+    saveData();
+    Profile.update();
+    document.getElementById('modal-profile-edit').classList.remove('open');
+    Toast.show('✅ Profil yangilandi!');
+  },
+  changePhoto(input){
+    if(!input.files||!input.files[0]) return;
+    const reader=new FileReader();
+    reader.onload=(e)=>{
+      const photo=e.target.result;
+      if(currentUser){
+        currentUser.photo=photo;
+        saveData();
+        Profile.update();
+        // Update edit modal preview
+        const prev=document.getElementById('edit-avatar-preview');
+        if(prev){prev.style.backgroundImage=`url(${photo})`;prev.style.backgroundSize='cover';prev.textContent='';}
+        Toast.show('📷 Rasm o\'rnatildi!');
+      }
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BANNER SLIDER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Banner={
+  cur:0,
+  total:3,
+  init(){
+    this.go(0);
+    setInterval(()=>{this.go((this.cur+1)%this.total);},4000);
+  },
+  go(i){
+    this.cur=i;
+    const slides=document.getElementById('banner-slides');
+    if(slides) slides.style.transform=`translateX(-${i*100}%)`;
+    const dots=document.getElementById('banner-dots');
+    if(dots) [...dots.children].forEach((d,j)=>{
+      d.style.width=j===i?'20px':'8px';
+      d.style.background=j===i?'var(--pr)':'rgba(0,0,0,.15)';
+    });
+  }
+};
+const AdminAuth={
+  login(){
+    const u=document.getElementById('adm-user').value;
+    const p=document.getElementById('adm-pass').value;
+    if(u==='Boburmirzo'&&p==='0724'){
+      document.getElementById('adm-login').style.display='none';
+      document.getElementById('admin-wrapper').classList.add('open');
+      Admin.init();
+    } else {
+      document.getElementById('adm-err').textContent='❌ Login yoki parol noto\'g\'ri!';
+      setTimeout(()=>document.getElementById('adm-err').textContent='',3000);
+    }
+  },
+  logout(){
+    document.getElementById('admin-wrapper').classList.remove('open');
+    document.getElementById('adm-login').style.display='none';
+    document.getElementById('app').style.display='block';
+    Toast.show('👋 Admin paneldan chiqildi');
+  }
+};
+
+function showAdmin(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('adm-login').style.display='flex';
+  document.getElementById('adm-user').focus();
+}
+function showApp(){
+  document.getElementById('adm-login').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+// Enter key for admin login
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('adm-login').style.display==='flex') AdminAuth.login();
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ADMIN PANEL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const Admin={
+  currentTab:'dashboard',
+  orderFilter:'all',
+  restFilter:'all',
+
+  _ordersUnsubscribe: null,
+  _usersUnsubscribe: null,
+
+  init(){
+    Admin.updateStats();
+    Admin.renderOrders();
+    Admin.renderRestaurants();
+    Admin.renderUsers();
+    Admin.renderWeekChart();
+    Admin.renderTopFoods();
+    Admin.renderDashRecentOrders();
+    Admin.populateMenuRestSelect();
+    Admin.renderTelegramContracts();
+    
+    // Check new orders badge
+    const newOrds=adminOrders.filter(o=>o.status==='new').length;
+    const badge=document.getElementById('adm-new-orders-badge');
+    badge.style.display=newOrds?'block':'none';
+    if(newOrds) badge.textContent=`🔴 ${newOrds} yangi buyurtma`;
+
+    // Firebase real-time tinglash
+    Admin._startFirebaseListeners();
+  },
+
+  _startFirebaseListeners(){
+    // Oldingi listenerlarni to'xtatish
+    if(Admin._ordersUnsubscribe) { Admin._ordersUnsubscribe(); Admin._ordersUnsubscribe=null; }
+    if(Admin._usersUnsubscribe) { Admin._usersUnsubscribe(); Admin._usersUnsubscribe=null; }
+
+    const startListening = () => {
+      // Buyurtmalar real-time
+      Admin._ordersUnsubscribe = window.FB.listenOrders(fbOrders => {
+        adminOrders = fbOrders;
+        Admin.renderOrders();
+        Admin.renderDashRecentOrders();
+        Admin.updateStats();
+        const newCount = fbOrders.filter(o=>o.status==='new').length;
+        const badge = document.getElementById('adm-new-orders-badge');
+        if(badge){
+          badge.style.display = newCount ? 'block' : 'none';
+          if(newCount) badge.textContent = `🔴 ${newCount} yangi buyurtma`;
+        }
+        // Ovozli bildirishnoma (yangi buyurtma kelganda)
+        if(newCount > 0 && document.hidden === false){
+          document.title = `🔴 ${newCount} yangi buyurtma — Admin`;
+        } else {
+          document.title = 'XivaGo Admin';
+        }
+      });
+      // Foydalanuvchilar real-time
+      Admin._usersUnsubscribe = window.FB.listenUsers(fbUsers => {
+        adminUsers = fbUsers;
+        Admin.renderUsers();
+        Admin.updateStats();
+      });
+    };
+
+    if(window._firebaseReady) {
+      startListening();
+    } else {
+      document.addEventListener('firebase-ready', startListening, { once: true });
+    }
+  },
+
+  tab(id){
+    document.querySelectorAll('.adm-ni').forEach(b=>b.classList.remove('on'));
+    // Match nav button by onclick
+    document.querySelectorAll('.adm-ni').forEach(b=>{
+      if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes(`'${id}'`)) b.classList.add('on');
+    });
+    document.querySelectorAll('.adm-section').forEach(s=>s.classList.remove('active'));
+    const sec=document.getElementById('adm-'+id);
+    if(sec) sec.classList.add('active');
+    const titles={dashboard:'Dashboard',orders:'Buyurtmalar',restaurants:'Restoranlar',menu:'Menu Boshqaruv',users:'Foydalanuvchilar',telegram:'Telegram Bot',analytics:'Analitika',settings:'Sozlamalar'};
+    document.getElementById('adm-page-title').textContent=titles[id]||id;
+    Admin.currentTab=id;
+    document.getElementById('adm-sidebar').classList.remove('open');
+    // Lazy load sections
+    if(id==='telegram') Admin.renderTelegramContracts();
+    if(id==='menu') Admin.populateMenuRestSelect();
+    if(id==='users') Admin.renderUsers();
+    if(id==='analytics'){Admin.renderTopFoods();Admin.renderWeekChart();}
+  },
+
+  changePassword(){
+    const cur=document.getElementById('adm-cur-pass').value;
+    const nw=document.getElementById('adm-new-pass').value;
+    if(!cur||!nw){Toast.show('❌ Ikkala maydonni to\'ldiring!');return;}
+    if(cur!=='0724'){Toast.show('❌ Joriy parol noto\'g\'ri!');return;}
+    Toast.show('✅ Parol o\'zgartirildi!');
+    document.getElementById('adm-cur-pass').value='';
+    document.getElementById('adm-new-pass').value='';
+  },
+
+  updateStats(){
+    document.getElementById('st-orders').textContent=adminOrders.length;
+    const rev=adminOrders.reduce((s,o)=>s+(o.total||0),0);
+    document.getElementById('st-revenue').textContent=fmt(rev);
+    document.getElementById('st-rests').textContent=adminRestaurants.filter(r=>r.status==='active').length;
+    document.getElementById('st-users').textContent=adminUsers.length;
+    document.getElementById('users-count').textContent=adminUsers.length+' ta';
+    document.getElementById('orders-count').textContent=adminOrders.length+' ta';
+  },
+
+  renderOrders(){
+    const list=Admin.orderFilter==='all'?adminOrders:adminOrders.filter(o=>o.status===Admin.orderFilter);
+    const tbody=document.getElementById('orders-table');
+    tbody.innerHTML=list.length?list.map(o=>`
+      <tr>
+        <td><strong style="color:var(--gd)">${o.num}</strong></td>
+        <td><div style="color:#fff;font-size:.83rem">${o.userName}</div><div style="color:rgba(255,255,255,.35);font-size:.72rem">+998 ${o.userPhone}</div></td>
+        <td style="color:rgba(255,255,255,.6)">${o.rest}</td>
+        <td><strong style="color:var(--pr)">${fmt(o.total)} ${Lang.t('sum')}</strong></td>
+        <td><span style="font-size:.75rem;padding:4px 10px;border-radius:20px;font-weight:900;background:${{new:'rgba(212,168,83,.15)',preparing:'rgba(200,80,42,.12)',delivering:'rgba(79,195,247,.12)',done:'rgba(45,122,74,.12)',cancel:'rgba(200,80,42,.12)'}[o.status]};color:${{new:'#D4A853',preparing:'var(--pr)',delivering:'#4FC3F7',done:'#4CAF50',cancel:'#ff6b6b'}[o.status]}">${{new:'🆕 ' + Lang.t('new'),preparing:'👨‍🍳 ' + Lang.t('preparing'),delivering:'🛵 ' + Lang.t('delivering'),done:'✅ ' + Lang.t('delivered'),cancel:'❌ ' + Lang.t('canceled')}[o.status]||o.status}</span></td>
+        <td>
+          <select style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:5px 8px;font-family:Nunito,sans-serif;font-size:.75rem;cursor:pointer" onchange="Admin.changeOrderStatus('${o.fbId||o.id}',this.value)">
+            <option value="">${Lang.t('change')}</option>
+            <option value="new">🆕 ${Lang.t('new')}</option>
+            <option value="preparing">👨‍🍳 ${Lang.t('preparing')}</option>
+            <option value="delivering">🛵 ${Lang.t('delivering')}</option>
+            <option value="done">✅ ${Lang.t('delivered')}</option>
+            <option value="cancel">❌ ${Lang.t('canceled')}</option>
+          </select>
+        </td>
+      </tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,.3);padding:30px">${Lang.t('no-orders')}</td></tr>`;
+  },
+
+  changeOrderStatus(localId,status){
+    if(!status) return;
+    const o=adminOrders.find(o=>String(o.id)===String(localId)||String(o.fbId)===String(localId));
+    if(o){
+      o.status=status;
+      const uo=orders.find(x=>String(x.id)===String(localId)||String(x.fbId)===String(localId));
+      if(uo) uo.status=status;
+      if(window._firebaseReady && o.fbId) window.FB.updateOrderStatus(o.fbId, status);
+      saveData();
+      Admin.renderOrders();
+      Admin.renderDashRecentOrders();
+      const statusNames={preparing:'👨‍🍳 Tayyorlanmoqda',delivering:'🛵 Yetkazilmoqda',done:'✅ Yetkazildi',cancel:'❌ Bekor qilindi'};
+      sendTelegramMsg(`📦 <b>Buyurtma statusi yangilandi</b>\n${o.num} → ${statusNames[status]||status}\n👤 ${o.userName}`);
+      Toast.show('✅ Status yangilandi!');
+    }
+  },
+
+  filterOrders(f){
+    Admin.orderFilter=f;
+    Admin.renderOrders();
+  },
+
+  renderRestaurants(){
+    const list=Admin.restFilter==='all'?adminRestaurants:adminRestaurants.filter(r=>r.status===Admin.restFilter);
+    document.getElementById('rests-table').innerHTML=list.map(r=>`
+      <tr>
+        <td><div style="color:#fff;font-weight:900">${r.name}</div></td>
+        <td style="color:rgba(255,255,255,.6)">${r.owner}</td>
+        <td style="color:rgba(255,255,255,.4);font-size:.8rem">${r.phone}</td>
+        <td><span class="rest-status ${r.status}">${{active:'✅ ' + Lang.t('active'),pending:'⏳ ' + Lang.t('pending'),inactive:'❌ ' + Lang.t('inactive')}[r.status]||r.status}</span></td>
+        <td style="color:rgba(255,255,255,.4);font-size:.8rem">${r.contract||'—'}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
+          ${r.status==='pending'?`<button class="adm-btn success" onclick="Admin.activateRest(${r.id})">✅ ${Lang.t('activate')}</button>`:''}
+          <button class="adm-btn" onclick="Admin.sendContractTelegram(${r.id})">✈️ Telegram</button>
+          <button class="adm-btn danger" onclick="Admin.deactivateRest(${r.id})">⏸️</button>
+        </td>
+      </tr>`).join('');
+  },
+
+  filterRests(f){Admin.restFilter=f;Admin.renderRestaurants();},
+
+  activateRest(id){
+    const r=adminRestaurants.find(x=>x.id===id);
+    if(r){
+      r.status='active';
+      r.contract=new Date().toISOString().split('T')[0];
+      // Add to DB if not there
+      if(!DB.find(d=>d.id===r.dbId)) DB.push({id:r.dbId||r.id,name:r.name,emoji:r.emoji||'🏪',image:FOOD_IMAGES['rest-xiva'],bg:'linear-gradient(135deg,#C8502A,#8B2E12)',rating:4.5,time:'25-40',del:'Bepul',tags:[r.cat||'milliy'],menu:[]});
+      saveData();Admin.renderRestaurants();Admin.updateStats();
+      sendTelegramMsg(`🎉 <b>Restoran faollashtirildi!</b>\n🏪 ${r.name}\n👤 Egasi: ${r.owner}\n📞 ${r.phone}\n📅 Shartnoma: ${r.contract}\n\nXivaGo bilan hamkorlikni boshlash vaqti!`);
+      Toast.show('✅ Restoran faollashtirildi va Telegram yuborildi!');
+    }
+  },
+
+  deactivateRest(id){
+    const r=adminRestaurants.find(x=>x.id===id);
+    if(r){r.status='inactive';saveData();Admin.renderRestaurants();Toast.show('⏸️ Restoran to\'xtatildi');}
+  },
+
+  sendContractTelegram(id){
+    const r=adminRestaurants.find(x=>x.id===id);
+    if(r) sendTelegramMsg(`📋 <b>Shartnoma taklifi</b>\n\nHurmatli ${r.owner}!\n\nXivaGo platformasiga qo'shilishingiz uchun tashakkur. Hamkorlik shartnomasi tuzish uchun biz siz bilan bog'lanamiz.\n\n🏪 Restoran: ${r.name}\n📞 Telefon: ${r.phone}\n📍 Manzil: ${r.addr}\n\nXivaGo jamoasi`);
+    Toast.show('✈️ Telegram xabar yuborildi!');
+  },
+
+  openModal(id){document.getElementById('modal-'+id).classList.add('open');},
+  closeModal(id){document.getElementById('modal-'+id).classList.remove('open');},
+
+  async addRestaurant(){
+    const name=document.getElementById('r-name').value.trim();
+    const owner=document.getElementById('r-owner').value.trim();
+    const phone=document.getElementById('r-phone').value.trim();
+    const addr=document.getElementById('r-addr').value.trim();
+    const emoji=document.getElementById('r-emoji').value.trim()||'🏪';
+    const time=document.getElementById('r-time').value.trim()||'25-40';
+    const cat=document.getElementById('r-cat').value;
+    const contract=document.getElementById('r-contract').value;
+    if(!name||!owner||!phone){Toast.show('❌ Majburiy maydonlarni to\'ldiring!');return;}
+    const newId=adminRestaurants.length?Math.max(...adminRestaurants.map(r=>r.id))+1:1;
+    const dbId=DB.length?Math.max(...DB.map(r=>r.id))+1:1;
+    const rest={id:newId,name,owner,phone,addr,emoji,cat,time,contract,status:'pending',dbId};
+    adminRestaurants.push(rest);
+    // Firebase ga saqlash
+    if(window._firebaseReady) {
+      const fbId = await window.FB.addRestaurant(rest);
+      rest.fbId = fbId;
+    }
+    saveData();
+    Admin.closeModal('add-rest');
+    Admin.renderRestaurants();
+    Admin.updateStats();
+    Admin.populateMenuRestSelect();
+    sendTelegramMsg(`🤝 <b>Yangi restoran qo'shildi!</b>\n🏪 ${name}\n👤 Egasi: ${owner}\n📞 ${phone}\n📍 ${addr||'Ko\'rsatilmagan'}\n📅 Shartnoma: ${contract||'Belgilanmagan'}\n\nHolat: ⏳ Kutilmoqda`);
+    Toast.show('✅ Restoran qo\'shildi!');
+    ['r-name','r-owner','r-phone','r-addr','r-emoji','r-time','r-contract'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  },
+
+  populateMenuRestSelect(){
+    const sel=document.getElementById('menu-rest-select');
+    sel.innerHTML='<option value="">' + Lang.t('select-restaurant') + '</option>'+
+      adminRestaurants.filter(r=>r.status==='active').map(r=>`<option value="${r.dbId||r.id}">${r.name}</option>`).join('');
+  },
+
+  loadMenuForRest(dbId){
+    const el=document.getElementById('menu-items-list');
+    if(!dbId){el.innerHTML='<div style="color:rgba(255,255,255,.3);text-align:center;padding:20px">' + Lang.t('select-restaurant') + '</div>';return;}
+    const rest=DB.find(r=>r.id==dbId);
+    if(!rest||!rest.menu.length){el.innerHTML='<div style="color:rgba(255,255,255,.3);text-align:center;padding:20px">' + Lang.t('empty-menu') + '</div>';return;}
+    el.innerHTML=rest.menu.map(item=>`
+      <div class="menu-item-row">
+        <div class="menu-item-emoji" style="background:${item.bg}">
+          <img src="${item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" alt="${item.name}">
+        </div>
+        <div class="menu-item-info"><strong>${item.name}</strong><span>${fmt(item.price)} ${Lang.t('sum')} • ${item.cat}</span></div>
+        <span class="menu-item-price">${fmt(item.price)} ${Lang.t('sum')}</span>
+        <button class="adm-btn danger" onclick="Admin.removeMenuItem(${dbId},${item.id})">🗑️</button>
+      </div>`).join('');
+  },
+
+  addMenuItem(){
+    const selVal=document.getElementById('menu-rest-select').value;
+    if(!selVal){Toast.show('❌ Restoran tanlang');return;}
+    const name=document.getElementById('mi-name').value.trim();
+    const emoji=document.getElementById('mi-emoji').value.trim()||'🍽️';
+    const price=parseInt(document.getElementById('mi-price').value)||0;
+    const cat=document.getElementById('mi-cat').value;
+    const desc=document.getElementById('mi-desc').value.trim()||'Mazali taom';
+    if(!name||!price){Toast.show('❌ Nom va narx kiritish shart!');return;}
+    const rest=DB.find(r=>r.id==selVal);
+    if(!rest){Toast.show('❌ Restoran topilmadi');return;}
+    const newId=Date.now();
+    const colors={milliy:'#FFF3CD',pizza:'#FFEBEE',burger:'#FFF8E1',shorva:'#E8F5E9',dessert:'#F3E5F5',salat:'#E8F5E9'};
+    // Assign appropriate image based on category
+    let image = FOOD_IMAGES['palov'];
+    if(cat === 'burger') image = FOOD_IMAGES['burger'];
+    else if(cat === 'pizza') image = FOOD_IMAGES['pizza'];
+    else if(cat === 'shorva') image = FOOD_IMAGES['shorva'];
+    else if(cat === 'dessert') image = FOOD_IMAGES['tiramisu'];
+    
+    rest.menu.push({id:newId,name,e:emoji,desc,price,cat,image,bg:colors[cat]||'#F5F5F5'});
+    Admin.closeModal('add-menu-item');
+    Admin.loadMenuForRest(selVal);
+    Toast.show('✅ Taom qo\'shildi!');
+    // also rebuild search
+    renderRests(document.getElementById('rest-list'),DB);
+    ['mi-name','mi-emoji','mi-price','mi-desc'].forEach(id=>document.getElementById(id).value='');
+  },
+
+  removeMenuItem(dbId,itemId){
+    const rest=DB.find(r=>r.id==dbId);
+    if(rest){rest.menu=rest.menu.filter(m=>m.id!==itemId);Admin.loadMenuForRest(dbId);Toast.show('🗑️ Taom o\'chirildi');}
+  },
+
+  renderUsers(){
+    document.getElementById('users-table').innerHTML=adminUsers.length?adminUsers.map(u=>`
+      <tr>
+        <td><strong style="color:#fff">${u.name} ${u.surname||''}</strong></td>
+        <td style="color:rgba(255,255,255,.6)">+998 ${u.phone}</td>
+        <td style="color:rgba(255,255,255,.4);font-size:.8rem">${u.addr||'—'}</td>
+        <td style="color:rgba(255,255,255,.6)">${u.orders||0} ta</td>
+        <td style="color:rgba(255,255,255,.35);font-size:.78rem">${u.joinDate||'—'}</td>
+      </tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:30px">${Lang.t('no-users')}</td></tr>`;
+  },
+
+  sendTelegram(){
+    const type=document.getElementById('tg-type').value;
+    const msg=document.getElementById('tg-msg').value.trim();
+    if(!msg){Toast.show('❌ Xabar matnini kiriting');return;}
+    let text=msg;
+    if(type==='broadcast') text=`📢 <b>XivaGo e'loni</b>\n\n${msg}`;
+    if(type==='rest_invite') text=`🤝 <b>XivaGo Hamkorlik Taklifi</b>\n\n${msg}\n\n<i>XivaGo — Xiva shahridagi yetakchi oziq-ovqat yetkazib berish platformasi</i>`;
+    sendTelegramMsg(text);
+    Toast.show('✅ Xabar yuborildi!');
+    document.getElementById('tg-msg').value='';
+  },
+
+  renderTelegramContracts(){
+    const el=document.getElementById('tg-contracts-list');
+    const pending=adminRestaurants.filter(r=>r.status==='pending');
+    if(!pending.length){el.innerHTML='<div style="color:rgba(255,255,255,.3);text-align:center;padding:20px;font-size:.9rem">' + Lang.t('no-contracts') + '</div>';return;}
+    el.innerHTML=pending.map(r=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+        <div><div style="color:#fff;font-weight:900;font-size:.9rem">${r.name}</div><div style="color:rgba(255,255,255,.4);font-size:.78rem;margin-top:2px">${r.owner} • ${r.phone}</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="adm-btn success" onclick="Admin.activateRest(${r.id});Admin.renderTelegramContracts()">✅</button>
+          <button class="adm-btn" onclick="Admin.sendContractTelegram(${r.id})">📤</button>
+        </div>
+      </div>`).join('');
+  },
+
+  renderWeekChart(){
+    const days=[Lang.t('mon'),Lang.t('tue'),Lang.t('wed'),Lang.t('thu'),Lang.t('fri'),Lang.t('sat'),Lang.t('sun')];
+    const vals=[12,18,8,25,31,45,22];
+    const max=Math.max(...vals);
+    document.getElementById('week-chart').innerHTML=days.map((d,i)=>`
+      <div class="bar-col">
+        <div class="bar-fill" style="height:${(vals[i]/max)*80}px" title="${vals[i]} ${Lang.t('orders')}"></div>
+        <div class="bar-lbl">${d}</div>
+      </div>`).join('');
+  },
+
+  renderDashRecentOrders(){
+    const el=document.getElementById('dash-recent-orders');
+    const list=adminOrders.slice(0,5);
+    if(!list.length){el.innerHTML='<div style="color:rgba(255,255,255,.3);font-size:.85rem;text-align:center;padding:16px">' + Lang.t('no-orders') + '</div>';return;}
+    el.innerHTML=list.map(o=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+        <div><div style="color:#fff;font-weight:900;font-size:.85rem">${o.num} — ${o.userName}</div><div style="color:rgba(255,255,255,.35);font-size:.75rem;margin-top:2px">${o.rest} • ${o.time}</div></div>
+        <strong style="color:var(--pr);font-size:.88rem">${fmt(o.total)} ${Lang.t('sum')}</strong>
+      </div>`).join('');
+  },
+
+  renderTopFoods(){
+    const topFoods=[
+      {rank:1,name:'Xiva Palovi',rest:'Xiva Osh Markazi',count:142},
+      {rank:2,name:'Double Smash',rest:'Ichan Qal\'a Burger',count:98},
+      {rank:3,name:'Kabobli Pizza',rest:'Arkon Pizza',count:76},
+      {rank:4,name:'Lagman',rest:'Sho\'rva Uyi',count:65},
+      {rank:5,name:'Kabob',rest:'Xiva Osh Markazi',count:58},
+    ];
+    document.getElementById('top-foods-table').innerHTML=topFoods.map(f=>`
+      <tr>
+        <td><strong style="color:var(--gd)">#${f.rank}</strong></td>
+        <td style="color:#fff;font-weight:900">${f.name}</td>
+        <td style="color:rgba(255,255,255,.5)">${f.rest}</td>
+        <td><span style="background:rgba(200,80,42,.12);color:var(--pr);padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:900">${f.count} ${Lang.t('orders')}</span></td>
+      </tr>`).join('');
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Lang.init();
+renderRests(document.getElementById('rest-list'),DB);
+Search.render(DB);
+if(currentUser){
+  document.getElementById('home-greeting-name').textContent=(currentUser.name||Lang.t('guest'))+' 👋';
+}
+// Populate admin users from local storage
+if(!adminUsers.find(u=>u.id===currentUser?.id)&&currentUser){
+  adminUsers.push(currentUser);saveData();
+}
+
+// Firebase tayyor bo'lganda
+document.addEventListener('firebase-ready', () => {
+  console.log('✅ Firebase ulandi!');
+  // Admin panel ochiq bo'lsa, listener'larni ishga tushir
+  if(document.getElementById('admin-wrapper').classList.contains('open')) {
+    Admin._startFirebaseListeners();
+  }
+  // UserOrders sahifasi ochiq bo'lsa yangilaymiz
+  if(Nav.cur === 'orders-user') UserOrders.render();
+});
+
+// Update language in admin panel when switching
+document.querySelectorAll('.lp').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const txt = this.textContent.trim().toLowerCase();
+    const lang = txt === 'en' ? 'en' : txt === 'ru' ? 'ru' : 'uz';
+    Lang.set(lang);
+    if(Nav.cur === 'home') renderRests(document.getElementById('rest-list'),DB);
+    if(Nav.cur === 'search') Search.render(DB);
+    if(Nav.cur === 'favorites') Fav.render();
+    if(Nav.cur === 'cart') Cart.render();
+    if(Nav.cur === 'orders-user') UserOrders.render();
+    if(Nav.cur === 'profile') Profile.update();
+  });
+});
+</script>
+</body>
+</html>

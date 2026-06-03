@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'yinlar - Mavlonbek Sobirov</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .games-section { padding-top: 150px; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .game-card { border-radius: 24px; overflow: hidden; position: relative; }
+        .game-img { width: 100%; height: 250px; object-fit: cover; }
+        .game-content { padding: 30px; }
+        .game-title { font-size: 1.5rem; margin-bottom: 15px; }
+        .game-desc { color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem; }
+        .game-tech { font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 20px; font-weight: 600; }
+        .play-btn { width: 100%; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav class="navbar glass-panel" style="border-radius: 0; border-top: none; border-left: none; border-right: none;">
+        <div class="container nav-container">
+            <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html" class="nav-link">Bosh Sahifa</a></li>
+                <li><a href="about.html" class="nav-link">Men Haqimda</a></li>
+                <li><a href="skills.html" class="nav-link">Ko'nikmalar</a></li>
+                <li><a href="projects.html" class="nav-link">Loyihalar</a></li>
+                <li><a href="certificates.html" class="nav-link">Sertifikatlar</a></li>
+                <li><a href="games.html" class="nav-link active">O'yinlar</a></li>
+                <li><a href="experience.html" class="nav-link">Tajriba</a></li>
+                <li><a href="services.html" class="nav-link">Xizmatlar</a></li>
+                <li><a href="blog.html" class="nav-link">Blog</a></li>
+                <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="games-section container">
+        <div class="section-header fade-in">
+            <h2 class="text-gradient">Men Yaratgan O'yinlar</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 0;">JavaScript va Python kabi texnologiyalar yordamida yozilgan kichik va qiziqarli o'yinlar.</p>
+        </div>
+
+        <div class="games-grid">
+            <div class="game-card glass-panel fade-in">
+                <img src="images/game1.jpg" alt="O'yin" class="game-img" onerror="this.src='https://via.placeholder.com/600x400?text=Snake+Game'">
+                <div class="game-content">
+                    <h3 class="game-title">Iloncha (Snake) O'yini</h3>
+                    <div class="game-tech"><i class="fa-brands fa-js"></i> JavaScript, HTML5 Canvas</div>
+                    <p class="game-desc">Klassik iloncha o'yinining zamonaviy web versiyasi. O'ynang va yuqori natijani qayd eting!</p>
+                    <a href="#" class="btn btn-primary play-btn"><i class="fa-solid fa-play"></i> O'ynash</a>
+                </div>
+            </div>
+            
+            <div class="game-card glass-panel fade-in" style="transition-delay: 0.2s;">
+                <img src="images/game2.jpg" alt="O'yin" class="game-img" onerror="this.src='https://via.placeholder.com/600x400?text=Tic+Tac+Toe'">
+                <div class="game-content">
+                    <h3 class="game-title">Tic Tac Toe</h3>
+                    <div class="game-tech"><i class="fa-brands fa-react"></i> React JS</div>
+                    <p class="game-desc">Ikki kishi uchun mo'ljallangan strategik o'yin. Do'stingiz bilan birga o'ynang.</p>
+                    <a href="#" class="btn btn-primary play-btn"><i class="fa-solid fa-play"></i> O'ynash</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
+                <div class="social-links">
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
