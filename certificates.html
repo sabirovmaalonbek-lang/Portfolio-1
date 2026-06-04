@@ -1,18 +1,36 @@
 <!DOCTYPE html>
 <html lang="uz">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sertifikatlar - Mavlonbek Sobirov</title>
     <meta name="description" content="Mavlonbek Sobirov - IT sohasidagi sertifikatlar va yutuqlar">
-    
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .certs-section { padding-top: 150px; }
-        .section-header { text-align: center; margin-bottom: 60px; }
-        .section-header h2 { font-size: 3rem; margin-bottom: 16px; }
-        .section-header p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1.1rem; line-height: 1.7; }
+        .certs-section {
+            padding-top: 150px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
 
         /* Stats Bar */
         .certs-stats {
@@ -236,7 +254,9 @@
             backdrop-filter: blur(10px);
         }
 
-        .modal.active { display: flex; }
+        .modal.active {
+            display: flex;
+        }
 
         .modal-inner {
             width: 90%;
@@ -252,8 +272,15 @@
         }
 
         @keyframes modalSlideIn {
-            from { transform: translateY(30px) scale(0.95); opacity: 0; }
-            to { transform: translateY(0) scale(1); opacity: 1; }
+            from {
+                transform: translateY(30px) scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
         }
 
         .modal-header {
@@ -302,15 +329,36 @@
 
         /* Responsive */
         @media (max-width: 768px) {
-            .section-header h2 { font-size: 2rem; }
-            .certs-grid { grid-template-columns: 1fr; }
-            .certs-stats { gap: 20px; }
-            .cert-stat { min-width: 100px; padding: 16px 20px; }
-            .cert-stat h3 { font-size: 2rem; }
-            .modal-inner { width: 95%; height: 80vh; border-radius: 14px; }
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .certs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .certs-stats {
+                gap: 20px;
+            }
+
+            .cert-stat {
+                min-width: 100px;
+                padding: 16px 20px;
+            }
+
+            .cert-stat h3 {
+                font-size: 2rem;
+            }
+
+            .modal-inner {
+                width: 95%;
+                height: 80vh;
+                border-radius: 14px;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="bg-animation"></div>
 
@@ -339,7 +387,8 @@
     <section class="certs-section container">
         <div class="section-header fade-in">
             <h2 class="text-gradient">Yutuqlar va Sertifikatlar</h2>
-            <p>IT sohasidagi o'quv kurslarini muvaffaqiyatli tamomlaganimni tasdiqlovchi hujjatlar. Har bir sertifikat — yangi bilim va tajribaning isboti.</p>
+            <p>IT sohasidagi o'quv kurslarini muvaffaqiyatli tamomlaganimni tasdiqlovchi hujjatlar. Har bir sertifikat —
+                yangi bilim va tajribaning isboti.</p>
         </div>
 
         <!-- Stats -->
@@ -363,8 +412,10 @@
             <div class="cert-card glass-panel fade-in" id="cert-1">
                 <div class="cert-preview">
                     <i class="fa-solid fa-certificate cert-preview-icon"></i>
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
-                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-primary); opacity: 0.8;"></i>
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf"
+                            style="font-size: 3.5rem; color: var(--accent-primary); opacity: 0.8;"></i>
                         <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
                     </div>
                     <div class="cert-preview-overlay"></div>
@@ -374,12 +425,14 @@
                     <div class="cert-number">1</div>
                     <h3 class="cert-title">Coursera Professional Sertifikati</h3>
                     <p class="cert-issuer"><i class="fa-solid fa-building-columns"></i> Coursera</p>
-                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: 0O53OH5F4WXG</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: Google AI Essentials</p>
                     <div class="cert-actions">
-                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" target="_blank"
+                            class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-eye"></i> Ko'rish
                         </a>
-                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera 0O53OH5F4WXG.pdf" download class="cert-btn cert-btn-download"
+                            onclick="event.stopPropagation();">
                             <i class="fa-solid fa-download"></i> Yuklab olish
                         </a>
                     </div>
@@ -390,8 +443,10 @@
             <div class="cert-card glass-panel fade-in" style="transition-delay: 0.1s;" id="cert-2">
                 <div class="cert-preview">
                     <i class="fa-solid fa-certificate cert-preview-icon"></i>
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
-                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-secondary); opacity: 0.8;"></i>
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf"
+                            style="font-size: 3.5rem; color: var(--accent-secondary); opacity: 0.8;"></i>
                         <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
                     </div>
                     <div class="cert-preview-overlay"></div>
@@ -401,12 +456,15 @@
                     <div class="cert-number">2</div>
                     <h3 class="cert-title">Coursera Professional Sertifikati</h3>
                     <p class="cert-issuer"><i class="fa-solid fa-building-columns"></i> Coursera</p>
-                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: NFWIZQXPAA9M</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> ID: Generative AI for
+                        Educators</p>
                     <div class="cert-actions">
-                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" target="_blank"
+                            class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-eye"></i> Ko'rish
                         </a>
-                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera NFWIZQXPAA9M.pdf" download class="cert-btn cert-btn-download"
+                            onclick="event.stopPropagation();">
                             <i class="fa-solid fa-download"></i> Yuklab olish
                         </a>
                     </div>
@@ -417,8 +475,10 @@
             <div class="cert-card glass-panel fade-in" style="transition-delay: 0.2s;" id="cert-3">
                 <div class="cert-preview">
                     <i class="fa-solid fa-award cert-preview-icon"></i>
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
-                        <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: var(--accent-tertiary); opacity: 0.8;"></i>
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                        <i class="fa-solid fa-file-pdf"
+                            style="font-size: 3.5rem; color: var(--accent-tertiary); opacity: 0.8;"></i>
                         <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
                     </div>
                     <div class="cert-preview-overlay"></div>
@@ -428,12 +488,16 @@
                     <div class="cert-number">3</div>
                     <h3 class="cert-title">IT Kurs Sertifikati</h3>
                     <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
-                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i>ID:AWS Generative AI and AI
+                        Agents with Amazon
+                        Bedrock</p>
                     <div class="cert-actions">
-                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" target="_blank"
+                            class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-eye"></i> Ko'rish
                         </a>
-                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/747c05ed71f445b2bcce281f92fc6513.pdf" download
+                            class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-download"></i> Yuklab olish
                         </a>
                     </div>
@@ -444,7 +508,8 @@
             <div class="cert-card glass-panel fade-in" style="transition-delay: 0.3s;" id="cert-4">
                 <div class="cert-preview">
                     <i class="fa-solid fa-award cert-preview-icon"></i>
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
                         <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: #22c55e; opacity: 0.8;"></i>
                         <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
                     </div>
@@ -455,12 +520,15 @@
                     <div class="cert-number">4</div>
                     <h3 class="cert-title">Dasturlash Kursi Sertifikati</h3>
                     <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
-                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i>ID:Generative AI for
+                        Educators & Teachers</p>
                     <div class="cert-actions">
-                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" target="_blank"
+                            class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-eye"></i> Ko'rish
                         </a>
-                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/Coursera TB7BR5LH9QJB.pdf" download class="cert-btn cert-btn-download"
+                            onclick="event.stopPropagation();">
                             <i class="fa-solid fa-download"></i> Yuklab olish
                         </a>
                     </div>
@@ -471,7 +539,8 @@
             <div class="cert-card glass-panel fade-in" style="transition-delay: 0.4s;" id="cert-5">
                 <div class="cert-preview">
                     <i class="fa-solid fa-award cert-preview-icon"></i>
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; position:relative; z-index:1;">
                         <i class="fa-solid fa-file-pdf" style="font-size: 3.5rem; color: #f59e0b; opacity: 0.8;"></i>
                         <span style="color: var(--text-secondary); font-size: 0.9rem;">PDF Sertifikat</span>
                     </div>
@@ -482,12 +551,14 @@
                     <div class="cert-number">5</div>
                     <h3 class="cert-title">Web Dasturlash Sertifikati</h3>
                     <p class="cert-issuer"><i class="fa-solid fa-graduation-cap"></i> IT Markazi</p>
-                    <p class="cert-date"><i class="fa-regular fa-calendar"></i> Professional kurs</p>
+                    <p class="cert-date"><i class="fa-regular fa-calendar"></i>ID:Generative AI Automation</p>
                     <div class="cert-actions">
-                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" target="_blank" class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" target="_blank"
+                            class="cert-btn cert-btn-view" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-eye"></i> Ko'rish
                         </a>
-                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" download class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
+                        <a href="serftikatlarim/911abaefe69646dc80def02cdb75e1e2.pdf" download
+                            class="cert-btn cert-btn-download" onclick="event.stopPropagation();">
                             <i class="fa-solid fa-download"></i> Yuklab olish
                         </a>
                     </div>
@@ -516,9 +587,12 @@
                 <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
                 <p>Sizning loyihangiz uchun ishonchli va professional dasturchi.</p>
                 <div class="social-links">
-                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
-                    <a href="https://instagram.com/Sabirovv.64" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="mailto:sabirovvmavlonbek@gmail.com" class="social-icon"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i
+                            class="fa-brands fa-telegram"></i></a>
+                    <a href="https://instagram.com/Sabirovv.64" target="_blank" class="social-icon"><i
+                            class="fa-brands fa-instagram"></i></a>
+                    <a href="mailto:sabirovvmavlonbek@gmail.com" class="social-icon"><i
+                            class="fa-solid fa-envelope"></i></a>
                 </div>
             </div>
             <div class="footer-links">
@@ -564,7 +638,7 @@
             card.addEventListener('click', (e) => {
                 // Don't trigger if clicking on action buttons
                 if (e.target.closest('.cert-actions')) return;
-                
+
                 const viewBtn = card.querySelector('.cert-btn-view');
                 if (viewBtn) {
                     const pdfUrl = viewBtn.getAttribute('href');
@@ -600,4 +674,5 @@
         });
     </script>
 </body>
+
 </html>

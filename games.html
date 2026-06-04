@@ -1,26 +1,70 @@
 <!DOCTYPE html>
 <html lang="uz">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>O'yinlar - Mavlonbek Sobirov</title>
-    
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .games-section { padding-top: 150px; }
-        .section-header { text-align: center; margin-bottom: 60px; }
-        
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
-        .game-card { border-radius: 24px; overflow: hidden; position: relative; }
-        .game-img { width: 100%; height: 250px; object-fit: cover; }
-        .game-content { padding: 30px; }
-        .game-title { font-size: 1.5rem; margin-bottom: 15px; }
-        .game-desc { color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem; }
-        .game-tech { font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 20px; font-weight: 600; }
-        .play-btn { width: 100%; text-align: center; }
+        .games-section {
+            padding-top: 150px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .game-card {
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .game-content {
+            padding: 30px;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .game-desc {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .game-tech {
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .play-btn {
+            width: 100%;
+            text-align: center;
+        }
     </style>
 </head>
+
 <body>
     <div class="bg-animation"></div>
 
@@ -49,29 +93,35 @@
     <section class="games-section container">
         <div class="section-header fade-in">
             <h2 class="text-gradient">Men Yaratgan O'yinlar</h2>
-            <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 0;">JavaScript va Python kabi texnologiyalar yordamida yozilgan kichik va qiziqarli o'yinlar.</p>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 0;">JavaScript va Python kabi
+                texnologiyalar yordamida yozilgan kichik va qiziqarli o'yinlar.</p>
         </div>
 
         <div class="games-grid">
             <div class="game-card glass-panel fade-in">
-                <img src="images/game1.jpg" alt="O'yin" class="game-img" onerror="this.src='https://via.placeholder.com/600x400?text=Snake+Game'">
+                <img src="images/game1.jpg" alt="O'yin" class="game-img"
+                    onerror="this.src='https://preview.redd.it/new-game-snake-18-total-hours-v0-hz8apw8248of1.png?width=640&crop=smart&auto=webp&s=6282f30a285135c6f3e8f972ad6dfb75a7e5f0a3'">
                 <div class="game-content">
                     <h3 class="game-title">Iloncha (Snake) O'yini</h3>
                     <div class="game-tech"><i class="fa-brands fa-js"></i> JavaScript, HTML5 Canvas</div>
-                    <p class="game-desc">Klassik iloncha o'yinining zamonaviy web versiyasi. O'ynang va yuqori natijani qayd eting!</p>
+                    <p class="game-desc">Klassik iloncha o'yinining zamonaviy web versiyasi. O'ynang va yuqori natijani
+                        qayd eting!</p>
+                    <a href="#" class="btn btn-primary play-btn"><i class="fa-solid fa-play"></i> O'ynash</a>
+                </div>
+            </div>
+
+            <div class="game-card glass-panel fade-in" style="transition-delay: 0.2s;">
+                <img src="images/game2.jpg" alt="O'yin" class="game-img"
+                    onerror="this.src='https://http2.mlstatic.com/D_NQ_NP_669511-MLC100788617290_122025-O.webp'">
+                <div class="game-content">
+                    <h3 class="game-title">Tic Tac Toe</h3>
+                    <div class="game-tech"><i class="fa-brands fa-react"></i> React JS</div>
+                    <p class="game-desc">Ikki kishi uchun mo'ljallangan strategik o'yin. Do'stingiz bilan birga o'ynang.
+                    </p>
                     <a href="#" class="btn btn-primary play-btn"><i class="fa-solid fa-play"></i> O'ynash</a>
                 </div>
             </div>
             
-            <div class="game-card glass-panel fade-in" style="transition-delay: 0.2s;">
-                <img src="images/game2.jpg" alt="O'yin" class="game-img" onerror="this.src='https://via.placeholder.com/600x400?text=Tic+Tac+Toe'">
-                <div class="game-content">
-                    <h3 class="game-title">Tic Tac Toe</h3>
-                    <div class="game-tech"><i class="fa-brands fa-react"></i> React JS</div>
-                    <p class="game-desc">Ikki kishi uchun mo'ljallangan strategik o'yin. Do'stingiz bilan birga o'ynang.</p>
-                    <a href="#" class="btn btn-primary play-btn"><i class="fa-solid fa-play"></i> O'ynash</a>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -81,7 +131,8 @@
             <div class="footer-about">
                 <a href="index.html" class="logo text-gradient">Mavlonbek.</a>
                 <div class="social-links">
-                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://t.me/Mavlonbek_Sobirov" target="_blank" class="social-icon"><i
+                            class="fa-brands fa-telegram"></i></a>
                 </div>
             </div>
         </div>
@@ -89,4 +140,5 @@
 
     <script src="js/main.js"></script>
 </body>
+
 </html>
